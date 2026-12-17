@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MySerectary 2.0</title>
+<meta name="claude:search" content="Văn phòng 2.5D isometric MySerectary theo phong cách game quản lý tươi sáng: toà nhà trên bãi cỏ, sàn ca rô xanh, chín phòng nhỏ viền màu, mỗi phòng một nhân viên chibi đang gõ phím. Bấm vào một người để zoom vào phòng làm việc, nơi các chức năng hiện thành thẻ nổi có tiêu đề lớn và nút tròn bóng. Có thanh chỉ số việc và lịch, danh sách nhân viên. Giống một trò chơi mô phỏng văn phòng kiêm bảng điều khiển cá nhân">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+<script>try{var _k=JSON.parse(localStorage.getItem('prefs')||'{}').hbg;if(_k&&_k!=='palm')document.documentElement.setAttribute('data-hbg',_k)}catch(e){}</script>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="office.css">
+<script>window.__isoH0=location.hash;window.addEventListener('hashchange',function(e){var h=location.hash;if(h==='#sanh'||h===''||h==='#'){e.stopImmediatePropagation();if(window.__isoShowOffice)window.__isoShowOffice()}});</script>
+</head>
+<body class="iso-on">
+<div id="isoOffice">
+  <div class="isoTop"><div class="isoHead"><span class="isoDay" id="isoDay" aria-hidden="true"></span><h1>MySerectary 2.0<small id="isoSub"></small></h1></div><div class="isoChips" id="isoChips"></div></div>
+  <div class="isoStage"><div class="isoScene" id="isoScene"></div><p class="isoHint">Bấm vào bàn của một nhân viên để mở việc của bàn đó</p></div>
+  <section class="isoList" aria-label="Danh sách nhân viên"><div class="board"><h2>Danh sách nhân viên</h2><div class="isoGrid" id="isoGrid"></div></div></section>
+</div>
+<div id="isoBar"><div class="in"><button type="button" id="isoBack" aria-label="Về văn phòng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Văn phòng</span></button><div id="isoWho"></div><div id="isoTools"></div></div></div>
+<div id="isoFade" aria-hidden="true"></div>
+<div id="isoDecor" aria-hidden="true"><i class="mug"></i><i class="pen"></i><i class="clip"></i></div>
+<header><div class="hd">
+  <div class="hbtns">
+    <button class="hb" id="hbSearch" aria-label="Tìm kiếm" title="Tìm kiếm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+    <button class="hb" id="hbBell" aria-label="Thông báo" title="Thông báo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i id="hbDot" hidden></i></button>
+    <button class="hb" id="hbSet" aria-label="Cài đặt" title="Cài đặt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+  </div>
+  <div id="ntfPop" class="ntfp" role="dialog" aria-label="Thông báo" hidden></div>
+  <div id="setPop" class="ntfp" role="dialog" aria-label="Cài đặt" hidden></div>
+  <div class="dt" id="dt"></div>
+  <h1 id="greet">Bàn làm việc</h1>
+  <div class="stats" id="stats"></div>
+  <div class="gs" role="search"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="gsQ" placeholder="Tìm kiếm" aria-label="Tìm kiếm toàn trang" autocomplete="off"><div id="gsOut" hidden><div class="gsf" id="gsF" role="group" aria-label="Phạm vi tìm kiếm"></div><div id="gsRes"></div></div></div>
+  <nav id="nav">
+    <button data-v="today"><svg class="nvi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</button>
+    <button data-v="cal"><svg class="nvi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Lịch</button>
+    <button data-v="assist"><svg class="nvi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Trợ lý</button>
+    <button data-v="nckh"><svg class="nvi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg>NCKH</button>
+    <button data-v="sup"><svg class="nvi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>Vật tư thiết bị</button>
+    <button data-v="sop"><svg class="nvi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 6l1.2 1.2L7.5 5M4 12l1.2 1.2 2.3-2.2M4 18l1.2 1.2 2.3-2.2"/></svg>Quy trình kỹ thuật</button>
+    <button data-v="tools"><svg class="nvi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>Công cụ</button>
+    <button data-v="office"><svg class="nvi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18"/></svg>Văn phòng</button>
+    <button data-v="docs"><svg class="nvi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>Tài liệu</button>
+  </nav>
+</div></header>
+
+<main>
+<div id="dbwarn"></div>
+
+<section id="v-today" class="grid2">
+  <div class="panel wide" id="calPanel"><h2><span class="cmw"><button type="button" class="cms" id="calBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Kiểu lịch"><span id="calLbl">Lịch tháng</span><svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="cmm" id="calMenu" role="listbox" aria-label="Kiểu lịch"><button type="button" role="option" data-cm="day" aria-selected="false">Lịch ngày</button><button type="button" role="option" data-cm="week" aria-selected="false">Lịch tuần</button><button type="button" role="option" data-cm="month" aria-selected="true">Lịch tháng</button><button type="button" role="option" data-cm="dept" aria-selected="false">Lịch khoa</button><button type="button" role="option" data-cm="or" aria-selected="false">Lịch mổ</button></span></span> <span class="btns"><button class="btn sm pri icb" id="calBack" disabled aria-label="Quay lại lịch trước đó" title="Quay lại lịch trước"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="btn sm pri icb" data-sync="1" aria-label="Cập nhật lịch từ Google Calendar" title="Cập nhật lịch" data-ico="sync"></button><button class="btn sm pri icb" data-go="cal" aria-label="Thêm lịch" title="Thêm lịch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M12 13v5M9.5 15.5h5"/></svg></button></span></h2><p class="note" data-syncinfo></p><div class="wknav"><button class="btn sm" data-wk="-1" aria-label="Tuần trước">‹</button><span id="wkLbl" aria-live="polite"></span><button class="btn sm" data-wk="1" aria-label="Tuần sau">›</button><button class="btn sm ghost" data-wk="0" id="wkNow" hidden>Tuần này</button></div><div id="tdEvents"></div><div class="agd" id="tdAgd"><h3>7 ngày tới</h3><div id="tdAgdL"></div></div></div>
+  <div class="panel"><h2>Việc cần làm <span class="btns"><button class="btn sm pri icb" id="tdNew" aria-label="Việc mới" title="Việc mới"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="btn sm icb" id="tdPomo" aria-label="Pomodoro" title="Pomodoro" aria-expanded="false" aria-controls="pomo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="7.5"/><path d="M12 14v-4M9.5 2.5h5M12 2.5v4"/></svg></button><button class="btn sm icb" id="tdDone" aria-label="Đã xong" title="Đã xong"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="3"/></svg></button></span></h2><div id="pomo" hidden><div class="pmoM" role="group" aria-label="Chế độ Pomodoro"><button type="button" class="chipbtn" data-pomo="work">Tập trung 25′</button><button type="button" class="chipbtn" data-pomo="short">Nghỉ 5′</button><button type="button" class="chipbtn" data-pomo="long">Nghỉ dài 15′</button></div><div class="pmoT" id="pomoT" role="timer">25:00</div><div class="pmoB"><button type="button" class="btn sm pri" id="pomoGo">Bắt đầu</button><button type="button" class="btn sm" id="pomoRs">Đặt lại</button></div><p class="note" id="pomoN"></p></div><div id="tdFocus"></div></div>
+  <div class="panel" style="display:none" aria-hidden="true"><h2>Các đề tài gần đây <button class="btn sm icb" id="pmRef" aria-label="Làm mới" title="Làm mới" data-ico="ref"></button></h2>
+    <div class="pmTags"><div class="pmTr"></div><div class="pmMenu" hidden></div></div>
+    <div id="pmList" class="pmL"></div>
+    <div class="pmMore" id="pmMoreW" hidden><button class="btn sm" id="pmMore">Xem thêm<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
+  </div>
+  <div class="panel wide" id="fxPanel"><h2>Lịch thi đấu <span class="btns"><button type="button" class="fxClub" id="fxClub" data-fxset aria-label="Chọn đội bóng yêu thích">Arsenal</button><button class="btn sm icb" id="fxRef" aria-label="Cập nhật lịch thi đấu" title="Cập nhật lịch thi đấu" data-ico="ref"></button></span></h2><div id="fxBox"></div></div>
+  <div class="panel wide"><h2>Ghi chú gần đây <button class="btn sm" data-go="office">Văn phòng</button></h2><div id="tdNotes"></div></div>
+</section>
+
+<section id="v-assist" class="ast" hidden>
+  <div class="panel"><h2>Hỏi Claude <span class="btns"><button class="chipbtn" data-mode="chat" aria-pressed="true">Trợ lý chung</button><button class="chipbtn" data-mode="lit" aria-pressed="false">Tra cứu y văn</button></span></h2>
+    <p class="note" id="modeNote"></p>
+    <div class="chat"><div class="msgs" id="msgs" aria-live="polite"></div>
+      <form id="cf" class="cin"><textarea id="cIn" placeholder="Nhập câu hỏi… (Enter để gửi, Shift+Enter xuống dòng)" aria-label="Câu hỏi"></textarea><button class="btn pri" id="cSend">Gửi</button></form>
+    </div>
+    <div class="btns" style="margin-top:8px"><button class="btn sm ghost" id="cClear">Cuộc trò chuyện mới</button></div>
+  </div>
+  <div>
+    <div class="panel"><h2>Tạo việc bằng lời</h2>
+      <p class="note">Gõ, hoặc đọc bằng mic trên bàn phím điện thoại, một hay nhiều việc. Claude tự tách việc, hạn và mức ưu tiên để bác duyệt trước khi thêm.</p>
+      <textarea id="qIn" placeholder="VD: thứ 6 nộp báo cáo nghiên cứu TAPP, gấp; tuần sau chuẩn bị bài giảng thoát vị bẹn" aria-label="Mô tả việc"></textarea>
+      <div class="btns" style="margin-top:8px"><button class="btn pri" id="qGo">Phân tích</button></div>
+      <div id="qOut" style="margin-top:8px"></div>
+    </div>
+    <div class="panel"><h2>Trợ lý lên kế hoạch</h2>
+    <p class="note">Claude đọc danh sách việc, lịch Google, lịch trực khoa, lịch mổ và hạn đề tài NCKH của bác rồi đề xuất thứ tự làm, có tính đến ngày trực.</p>
+    <div class="btns"><button class="btn pri" data-plan="day">Kế hoạch hôm nay</button><button class="btn" data-plan="week">Kế hoạch tuần</button></div>
+    <div class="out" id="planOut" aria-live="polite"></div>
+  </div>
+  </div>
+</section>
+
+<section id="v-tools" hidden></section>
+
+<section id="v-docs" hidden>
+  <div class="panel"><h2>Thêm tài liệu</h2>
+    <form id="addDoc" class="add">
+      <input type="url" id="dUrl" placeholder="Dán link Google Drive / OneDrive…" aria-label="Link tài liệu">
+      <input type="text" id="dTitle" placeholder="Tên tài liệu" aria-label="Tên tài liệu">
+      <button class="btn pri">Thêm</button>
+    </form>
+    <div style="margin:12px 0 0"><button type="button" class="btn" id="dUp" style="width:100%">Tải file lên Google Drive</button><input type="file" id="dDrvFile" hidden><p class="note" id="dUpS" role="status" style="margin:6px 2px 0">File sẽ được lưu trong thư mục "Trợ lý cá nhân" trên Drive và tự thêm vào thư viện.</p></div>
+    <p class="note" style="margin:10px 0 0">Hoặc <label class="btn sm" style="display:inline-flex;align-items:center">tải file lên<input type="file" id="dFile" accept=".pdf,.docx,.txt,.md" hidden></label> (PDF, DOCX, TXT) để Claude đọc và tóm tắt — file chỉ được đọc trên máy, không lưu lại.</p>
+  </div>
+  <div class="panel"><style>.drvRow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.drvRow:first-child{border-top:0}.drvRow a{flex:1;min-width:0;display:flex;flex-direction:column;color:inherit;text-decoration:none}.drvRow a b{font-size:14px;overflow-wrap:anywhere}.drvRow a small{font-size:12px;color:var(--mute)}#drvR{margin-top:8px}</style><h2>Tìm trên Google Drive</h2><form id="drvQf" class="add"><input type="search" id="drvQ" placeholder="Tìm theo tên hoặc nội dung…" aria-label="Tìm tài liệu trên Google Drive"><button class="btn pri">Tìm</button></form><div id="drvR"></div></div>
+  <div class="bar"><input type="search" id="dQ" placeholder="Tìm theo tên, nhãn, nội dung tóm tắt" style="flex:1 1 240px" aria-label="Tìm tài liệu"></div>
+  <div class="bar" id="tagChips"></div>
+  <div class="panel"><div id="docList"></div></div>
+</section>
+
+<section id="v-office" class="ofc" hidden>
+  <div class="panel"><h2>Soạn văn bản hành chính</h2>
+    <form id="wf">
+      <div class="two"><label class="fld"><span>Loại văn bản</span><select id="wT"></select></label>
+      <label class="fld"><span>Kính gửi</span><input type="text" id="wTo" placeholder="VD: Ban Giám đốc"></label></div>
+      <div class="two"><label class="fld"><span>Cơ quan</span><input type="text" id="wOrg" placeholder="Tên bệnh viện"></label>
+      <label class="fld"><span>Khoa/phòng · người ký</span><input type="text" id="wBy" placeholder="VD: Khoa Ngoại TH – BS. …"></label></div>
+      <label class="fld"><span>Ý chính cần nêu</span><textarea id="wIn" placeholder="VD: đề nghị mua bổ sung 2 bộ dụng cụ nội soi ổ bụng, lý do số ca TAPP tăng…"></textarea></label>
+      <div class="btns"><button class="btn pri" id="wGo">Soạn bằng Claude</button></div>
+    </form>
+    <textarea class="draft" id="wOut" placeholder="Bản thảo hiện ở đây — bác sửa trực tiếp được." style="margin-top:12px" aria-label="Bản thảo"></textarea>
+    <div class="btns" style="margin-top:8px"><button class="btn sm" id="wCopy">Sao chép</button><button class="btn sm" id="wSave">Lưu vào sổ ghi chép</button></div>
+  </div>
+  <div>
+    <div class="panel" id="dgPanel"><h2>Công tác Đảng</h2>
+      <p class="note" id="dgMonth"></p><div id="dgRem"></div>
+      <h3 class="dgH">Tài liệu (nghị quyết, biên bản…)</h3>
+      <form id="dgF" class="add"><input type="url" id="dgU" placeholder="Link Drive/OneDrive…" aria-label="Link tài liệu Đảng"><input type="text" id="dgN" placeholder="Tên tài liệu" aria-label="Tên tài liệu Đảng"><button class="btn pri">Lưu</button></form>
+      <div id="dgList" style="margin-top:8px"></div>
+    </div>
+    <div class="panel"><h2>Sổ ghi chép nhanh</h2>
+      <form id="nf"><textarea id="nIn" placeholder="Ghi chú giao ban, việc cần nhớ…" style="min-height:70px" aria-label="Ghi chú mới"></textarea>
+      <div class="btns" style="margin-top:8px"><input type="search" id="nQ" placeholder="Tìm ghi chú" style="flex:1 1 160px;width:auto" aria-label="Tìm ghi chú"><button class="btn pri">Ghi</button></div></form>
+      <div id="noteList" style="margin-top:8px"></div>
+    </div>
+    <div class="panel"><h2>Mẫu văn bản &amp; biểu mẫu</h2>
+      <form id="ff" class="add"><input type="url" id="fU" placeholder="Link mẫu (Drive/OneDrive…)" aria-label="Link mẫu"><input type="text" id="fN" placeholder="Tên mẫu, VD: Đơn nghỉ phép" aria-label="Tên mẫu"><button class="btn pri">Lưu mẫu</button></form>
+      <div id="formList" style="margin-top:8px"></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-sup" hidden>
+  <div class="vsS" id="vsBox"><label class="vsIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="vsQ" placeholder="Tìm vật tư: tên, mã hàng, thông số…" autocomplete="off" enterkeyhint="search" role="combobox" aria-label="Tìm vật tư" aria-autocomplete="list" aria-expanded="false" aria-controls="vsOut"></label><div class="vsOut" id="vsOut" role="listbox" aria-label="Gợi ý vật tư" hidden></div></div>
+  <div class="vdTiles" id="vdTiles"></div>
+  <div class="panel" id="vdPanel" hidden><h2><span id="vdTitle"></span> <span class="btns"><button class="btn sm pri" id="vdNew">+ Thêm</button><button class="btn sm" id="vdImp">Nhập từ Excel</button></span></h2>
+    <p class="note" id="vdSum"></p>
+    <div class="bar"><input type="search" id="vdQ" placeholder="Tìm theo tên, mã, thông số" style="flex:1 1 200px" aria-label="Tìm trong danh mục"></div>
+    <div class="vdTw" id="vdTable"></div>
+    <div class="btns" style="margin-top:8px;justify-content:space-between"><button class="btn sm" id="vdCopy">Sao chép bảng</button><button class="btn sm danger" id="vdClear">Xoá cả danh mục</button></div>
+  </div>
+  <div class="panel" id="prPanel" hidden><h2>Đề nghị mua sắm vật tư <span class="btns"><button class="btn sm pri" id="prSoan">Soạn</button><button class="btn sm" id="prNew">Phiếu trống</button></span></h2>
+    <div class="bar" role="group" aria-label="Nơi nhận"><button type="button" class="chipbtn" data-prtab="duoc" aria-pressed="true">Gửi khoa Dược</button><button type="button" class="chipbtn" data-prtab="vttb" aria-pressed="false">Gửi Phòng VTTB</button></div>
+    <div id="prList"></div>
+  </div>
+  <div class="panel"><h2>Vật tư thiết bị <button class="btn sm pri" id="supNew">+ Thêm vật tư</button></h2>
+    <p class="note" id="supSum"></p>
+    <div class="bar"><input type="search" id="supQ" placeholder="Tìm theo tên, nơi để, ghi chú" style="flex:1 1 200px" aria-label="Tìm vật tư"></div>
+    <div class="bar" id="supChips"></div>
+    <div id="supList"></div>
+  </div>
+</section>
+<section id="v-sop" hidden>
+  <div class="panel"><h2>Quy trình kỹ thuật <button class="btn sm pri" id="sopNew">+ Thêm quy trình</button></h2>
+    <p class="note">Lưu quy trình của khoa: link văn bản gốc trên Drive/OneDrive và các bước chính để tra nhanh. Claude soạn được khung theo bố cục quy trình của Bộ Y tế.</p>
+    <div class="bar"><input type="search" id="sopQ" placeholder="Tìm theo tên, nhóm, nội dung" style="flex:1 1 200px" aria-label="Tìm quy trình"></div>
+    <div class="bar" id="sopChips"></div>
+    <div id="sopList"></div>
+  </div>
+</section>
+
+<section id="v-nckh" hidden>
+  <div class="panel" id="pmPanel2"><h2>Các đề tài gần đây <button class="btn sm icb" id="pmRef2" aria-label="Làm mới" title="Làm mới" data-ico="ref"></button></h2>
+    <div class="pmTags"><div class="pmTr"></div><div class="pmMenu" hidden></div></div>
+    <div id="pmList2" class="pmL"></div>
+    <nav class="pmPager" id="pmPager" aria-label="Trang đề tài" hidden></nav>
+  </div>
+  <div class="panel" id="glPanel"><h2>Guidelines mới nhất <button class="btn sm icb" id="glRef" aria-label="Làm mới" title="Làm mới" data-ico="ref"></button></h2>
+    <div id="glList" class="pmL"></div>
+    <nav class="pmPager" id="glPager" aria-label="Trang guideline" hidden></nav>
+    <p class="glFt" id="glFt" hidden></p>
+  </div>
+  <div class="panel"><h2>Nghiên cứu khoa học <button class="btn sm pri" id="rsNew">+ Thêm đề tài</button></h2>
+    <p class="note" id="rsSum"></p>
+    <div class="bar"><input type="search" id="rsQ" placeholder="Tìm theo tên, loại, ghi chú" style="flex:1 1 200px" aria-label="Tìm đề tài"></div>
+    <div class="bar" id="rsChips"></div>
+    <div id="rsList"></div>
+  </div>
+</section>
+
+<section id="v-cal" hidden>
+  <div class="panel"><h2>Thêm lịch</h2>
+    <form id="addEv" class="add">
+      <input type="text" id="eT" placeholder="Nội dung" aria-label="Nội dung" required>
+      <input type="date" id="eD" aria-label="Ngày" required>
+      <button class="btn pri">Lưu</button>
+      <label class="btn pri" id="eImgL" title="Tải lịch từ ảnh" style="display:inline-flex;align-items:center;justify-content:center;padding:8px 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/></svg><input type="file" id="eImg" accept="image/*" aria-label="Tải lịch từ ảnh" hidden></label>
+    </form>
+  </div>
+  <div class="panel"><h2>Sắp tới <button class="btn sm pri icb" data-sync="1" aria-label="Cập nhật lịch từ Google Calendar" title="Cập nhật lịch" data-ico="sync"></button></h2><p class="note" data-syncinfo></p><div id="calList"></div></div>
+  <div class="panel"><h2>Lịch trực khoa <span class="note" id="khAt" style="margin:0;font-weight:400"></span></h2><div id="khView"></div></div>
+  <div class="panel"><h2>Lịch mổ <span class="note" id="moAt" style="margin:0;font-weight:400"></span></h2><div id="moView"></div></div>
+</section>
+<style>.ctc{margin:14px 0 96px;padding:18px 14px 14px;border:1px solid var(--line);border-radius:22px;background:rgba(255,255,255,.88);text-align:center}.ctc img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 2px 10px rgba(30,40,90,.18)}.ctc h3{margin:10px 0 2px;font-size:17px}.ctc .ctS{font-size:13px;color:var(--mute);margin:0 0 12px}.ctc .ctR{display:flex;align-items:center;gap:10px;text-align:left;padding:9px 10px;margin-top:8px;border:1px solid var(--line);border-radius:14px;background:#fff;font-size:14px}.ctc .ctR i{flex:none;width:32px;height:32px;border-radius:10px;background:#eef2ff;color:#2f4bd8;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:16px}.ctc .ctR span{flex:1;min-width:0;overflow-wrap:anywhere}.ctc .ctR a{color:inherit;text-decoration:none}.ctc .ctR svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.ctc .ctB{flex:none;border:0;border-radius:10px;background:#2f54e0;color:#fff;font:600 13px inherit;font-family:inherit;padding:7px 12px;cursor:pointer}</style>
+<section class="ctc" id="foot" aria-label="Thông tin liên hệ"><img src="avatar.jpg" alt="BS. Duy Minh"><h3>BS. Duy Minh</h3><p class="ctS">Chuyên khoa Ngoại Tổng quát</p><div class="ctR"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 10h4a1 1 0 0 1 1 1v10M2 21h20M9.5 7v5M7 9.5h5"/></svg></i><span>Bệnh viện Đa khoa Đồng Tháp</span></div><div class="ctR"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></i><span><a href="tel:0368647090">0368647090</a></span><button type="button" class="ctB" data-copy="0368647090">Sao chép</button></div><div class="ctR"><i aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></i><span><a href="mailto:duyminhhs14@gmail.com">duyminhhs14@gmail.com</a></span></div><div class="ctR"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg></i><span><a href="https://www.facebook.com/shunphoenix/" target="_blank" rel="noopener noreferrer">Facebook: Minh Nguyen</a></span></div></section>
+</main>
+
+<div id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<button id="fab" aria-label="Mở trợ lý cá nhân" title="Trợ lý cá nhân"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><path d="M9 11h.01M12 11h.01M15 11h.01" stroke-width="2.8"/></svg></button>
+<div id="fchat" role="dialog" aria-label="Trợ lý cá nhân" hidden>
+  <div class="fh"><b>Trợ lý cá nhân</b><span><button class="x" id="fNew" title="Cuộc trò chuyện mới" aria-label="Cuộc trò chuyện mới" style="font-size:15px;width:auto;padding:0 10px">Mới</button><button class="x" id="fClose" aria-label="Đóng">×</button></span></div>
+  <div class="fm2"><button class="chipbtn" data-mode="chat" aria-pressed="true">Trợ lý chung</button><button class="chipbtn" data-mode="lit" aria-pressed="false">Tra cứu y văn</button></div>
+  <div id="fmsgs" aria-live="polite"></div>
+  <form id="fform"><textarea id="fIn" placeholder="Hỏi trợ lý…" aria-label="Tin nhắn"></textarea><button class="btn pri" id="fSend">Gửi</button></form>
+</div>
+<div id="pmTr" class="pmXl" role="dialog" aria-label="Dịch nhanh tiêu đề" hidden><div class="pmXlh"><b>Dịch nhanh tiêu đề</b><button type="button" data-pmtrx aria-label="Đóng">×</button></div><div class="pmXlx"></div><div class="pmXlo"></div></div>
+<div id="toast" hidden></div>
+<div class="pmDlg" id="pmDlg" hidden><div class="pmDb" role="dialog" aria-modal="true" aria-labelledby="pmDt"></div></div>
+
+<script src="app.js"></script>
+<script src="office.js"></script>
+</body>
+</html>
