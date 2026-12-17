@@ -2,13 +2,22 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#2a8286">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MySerectary">
 <title>MySerectary 2.0</title>
 <meta name="claude:search" content="Văn phòng 2.5D isometric MySerectary theo phong cách game quản lý tươi sáng: toà nhà trên bãi cỏ, sàn ca rô xanh, chín phòng nhỏ viền màu, mỗi phòng một nhân viên chibi đang gõ phím. Bấm vào một người để zoom vào phòng làm việc, nơi các chức năng hiện thành thẻ nổi có tiêu đề lớn và nút tròn bóng. Có thanh chỉ số việc và lịch, danh sách nhân viên. Giống một trò chơi mô phỏng văn phòng kiêm bảng điều khiển cá nhân">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
 <script>try{var _k=JSON.parse(localStorage.getItem('prefs')||'{}').hbg;if(_k&&_k!=='palm')document.documentElement.setAttribute('data-hbg',_k)}catch(e){}</script>
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="pwa.css">
 <link rel="stylesheet" href="office.css">
 <script>window.__isoH0=location.hash;window.addEventListener('hashchange',function(e){var h=location.hash;if(h==='#sanh'||h===''||h==='#'){e.stopImmediatePropagation();if(window.__isoShowOffice)window.__isoShowOffice()}});</script>
 </head>
@@ -62,7 +71,7 @@
 </section>
 
 <section id="v-assist" class="ast" hidden>
-  <div class="panel"><h2>Hỏi Claude <span class="btns"><button class="chipbtn" data-mode="chat" aria-pressed="true">Trợ lý chung</button><button class="chipbtn" data-mode="lit" aria-pressed="false">Tra cứu y văn</button></span></h2>
+  <div class="panel"><h2>Hỏi Gemini <span class="btns"><button class="chipbtn" data-mode="chat" aria-pressed="true">Trợ lý chung</button><button class="chipbtn" data-mode="lit" aria-pressed="false">Tra cứu y văn</button></span></h2>
     <p class="note" id="modeNote"></p>
     <div class="chat"><div class="msgs" id="msgs" aria-live="polite"></div>
       <form id="cf" class="cin"><textarea id="cIn" placeholder="Nhập câu hỏi… (Enter để gửi, Shift+Enter xuống dòng)" aria-label="Câu hỏi"></textarea><button class="btn pri" id="cSend">Gửi</button></form>
@@ -71,13 +80,13 @@
   </div>
   <div>
     <div class="panel"><h2>Tạo việc bằng lời</h2>
-      <p class="note">Gõ, hoặc đọc bằng mic trên bàn phím điện thoại, một hay nhiều việc. Claude tự tách việc, hạn và mức ưu tiên để bác duyệt trước khi thêm.</p>
+      <p class="note">Gõ, hoặc đọc bằng mic trên bàn phím điện thoại, một hay nhiều việc. Gemini tự tách việc, hạn và mức ưu tiên để bác duyệt trước khi thêm.</p>
       <textarea id="qIn" placeholder="VD: thứ 6 nộp báo cáo nghiên cứu TAPP, gấp; tuần sau chuẩn bị bài giảng thoát vị bẹn" aria-label="Mô tả việc"></textarea>
       <div class="btns" style="margin-top:8px"><button class="btn pri" id="qGo">Phân tích</button></div>
       <div id="qOut" style="margin-top:8px"></div>
     </div>
     <div class="panel"><h2>Trợ lý lên kế hoạch</h2>
-    <p class="note">Claude đọc danh sách việc, lịch Google, lịch trực khoa, lịch mổ và hạn đề tài NCKH của bác rồi đề xuất thứ tự làm, có tính đến ngày trực.</p>
+    <p class="note">Gemini đọc danh sách việc, lịch Google, lịch trực khoa, lịch mổ và hạn đề tài NCKH của bác rồi đề xuất thứ tự làm, có tính đến ngày trực.</p>
     <div class="btns"><button class="btn pri" data-plan="day">Kế hoạch hôm nay</button><button class="btn" data-plan="week">Kế hoạch tuần</button></div>
     <div class="out" id="planOut" aria-live="polite"></div>
   </div>
@@ -94,7 +103,7 @@
       <button class="btn pri">Thêm</button>
     </form>
     <div style="margin:12px 0 0"><button type="button" class="btn" id="dUp" style="width:100%">Tải file lên Google Drive</button><input type="file" id="dDrvFile" hidden><p class="note" id="dUpS" role="status" style="margin:6px 2px 0">File sẽ được lưu trong thư mục "Trợ lý cá nhân" trên Drive và tự thêm vào thư viện.</p></div>
-    <p class="note" style="margin:10px 0 0">Hoặc <label class="btn sm" style="display:inline-flex;align-items:center">tải file lên<input type="file" id="dFile" accept=".pdf,.docx,.txt,.md" hidden></label> (PDF, DOCX, TXT) để Claude đọc và tóm tắt — file chỉ được đọc trên máy, không lưu lại.</p>
+    <p class="note" style="margin:10px 0 0">Hoặc <label class="btn sm" style="display:inline-flex;align-items:center">tải file lên<input type="file" id="dFile" accept=".pdf,.docx,.txt,.md" hidden></label> (PDF, DOCX, TXT) để Gemini đọc và tóm tắt — file chỉ được đọc trên máy, không lưu lại.</p>
   </div>
   <div class="panel"><style>.drvRow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.drvRow:first-child{border-top:0}.drvRow a{flex:1;min-width:0;display:flex;flex-direction:column;color:inherit;text-decoration:none}.drvRow a b{font-size:14px;overflow-wrap:anywhere}.drvRow a small{font-size:12px;color:var(--mute)}#drvR{margin-top:8px}</style><h2>Tìm trên Google Drive</h2><form id="drvQf" class="add"><input type="search" id="drvQ" placeholder="Tìm theo tên hoặc nội dung…" aria-label="Tìm tài liệu trên Google Drive"><button class="btn pri">Tìm</button></form><div id="drvR"></div></div>
   <div class="bar"><input type="search" id="dQ" placeholder="Tìm theo tên, nhãn, nội dung tóm tắt" style="flex:1 1 240px" aria-label="Tìm tài liệu"></div>
@@ -110,7 +119,7 @@
       <div class="two"><label class="fld"><span>Cơ quan</span><input type="text" id="wOrg" placeholder="Tên bệnh viện"></label>
       <label class="fld"><span>Khoa/phòng · người ký</span><input type="text" id="wBy" placeholder="VD: Khoa Ngoại TH – BS. …"></label></div>
       <label class="fld"><span>Ý chính cần nêu</span><textarea id="wIn" placeholder="VD: đề nghị mua bổ sung 2 bộ dụng cụ nội soi ổ bụng, lý do số ca TAPP tăng…"></textarea></label>
-      <div class="btns"><button class="btn pri" id="wGo">Soạn bằng Claude</button></div>
+      <div class="btns"><button class="btn pri" id="wGo">Soạn bằng Gemini</button></div>
     </form>
     <textarea class="draft" id="wOut" placeholder="Bản thảo hiện ở đây — bác sửa trực tiếp được." style="margin-top:12px" aria-label="Bản thảo"></textarea>
     <div class="btns" style="margin-top:8px"><button class="btn sm" id="wCopy">Sao chép</button><button class="btn sm" id="wSave">Lưu vào sổ ghi chép</button></div>
@@ -156,7 +165,7 @@
 </section>
 <section id="v-sop" hidden>
   <div class="panel"><h2>Quy trình kỹ thuật <button class="btn sm pri" id="sopNew">+ Thêm quy trình</button></h2>
-    <p class="note">Lưu quy trình của khoa: link văn bản gốc trên Drive/OneDrive và các bước chính để tra nhanh. Claude soạn được khung theo bố cục quy trình của Bộ Y tế.</p>
+    <p class="note">Lưu quy trình của khoa: link văn bản gốc trên Drive/OneDrive và các bước chính để tra nhanh. Gemini soạn được khung theo bố cục quy trình của Bộ Y tế.</p>
     <div class="bar"><input type="search" id="sopQ" placeholder="Tìm theo tên, nhóm, nội dung" style="flex:1 1 200px" aria-label="Tìm quy trình"></div>
     <div class="bar" id="sopChips"></div>
     <div id="sopList"></div>
@@ -211,7 +220,6 @@
 <div id="toast" hidden></div>
 <div class="pmDlg" id="pmDlg" hidden><div class="pmDb" role="dialog" aria-modal="true" aria-labelledby="pmDt"></div></div>
 
-<script src="app.js"></script>
-<script src="office.js"></script>
+<script src="runtime.js" data-after="office.js"></script>
 </body>
 </html>

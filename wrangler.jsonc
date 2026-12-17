@@ -1,0 +1,33 @@
+{
+  // MySerectary 2.0 trên Cloudflare Workers → https://myserectary.drduyminh.workers.dev. Hướng dẫn: README.md
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "myserectary",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-06-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "observability": { "enabled": true },
+
+  // Giao diện (public/) phục vụ thẳng; Worker chỉ chạy cho đăng nhập và API
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/auth/*", "/healthz"]
+  },
+
+  // Cơ sở dữ liệu D1 riêng của MySerectary. Cloudflare tạo ở lần deploy đầu;
+  // sau đó thêm "database_id" vào đây (xem README) để các lần deploy sau dùng đúng CSDL.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "myserectary" }
+  ],
+
+  // Cấu hình không bí mật. Repo này CÔNG KHAI nên email không ghi ở đây:
+  // OWNER_EMAIL và ALLOWED_EMAILS đặt trong Cloudflare (Worker → Settings → Variables and Secrets, loại Text).
+  // Chưa đặt ALLOWED_EMAILS thì không ai đăng nhập được.
+  // Các khoá bí mật (SESSION_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GEMINI_API_KEY) cũng đặt ở đó, loại Secret.
+  "keep_vars": true,
+  "vars": {
+    "AI_DAILY_LIMIT": "150",
+    "GEMINI_MODEL": "gemini-2.5-flash"
+  }
+}

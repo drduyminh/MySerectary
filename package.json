@@ -1,0 +1,14 @@
+{
+  "name": "myserectary",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node test/smoke.js"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}

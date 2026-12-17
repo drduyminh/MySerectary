@@ -1,0 +1,5 @@
+/* Khi mở như app (từ màn hình chính): chừa chỗ cho thanh trạng thái / tai thỏ của điện thoại */
+@media (display-mode: standalone) {
+  header { padding-top: calc(18px + env(safe-area-inset-top)); }
+  body { padding-bottom: env(safe-area-inset-bottom); }
+}
