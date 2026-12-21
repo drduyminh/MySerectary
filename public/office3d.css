@@ -1,0 +1,73 @@
+/* Sảnh văn phòng 3D. Chỉ có hiệu lực khi body có lớp iso-3d; bỏ lớp đó là về giao diện 2.5D. */
+#isoOffice{position:relative}
+#iso3d{position:absolute;left:0;right:0;top:0;height:calc(100vh - 62px);height:calc(100dvh - 62px);min-height:520px;overflow:hidden;z-index:1;-webkit-mask-image:linear-gradient(#000 calc(100% - 46px),transparent);mask-image:linear-gradient(#000 calc(100% - 46px),transparent);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#iso3d[hidden],body:not(.iso-3d) #iso3d{display:none}
+.i3sky{position:absolute;inset:0;background:linear-gradient(#8ed3f8,#c9edfb 46%,#e4f7f3)}
+#iso3d[data-tod=dusk] .i3sky{background:linear-gradient(#f39b78,#fbc79c 45%,#fdebd2)}
+#iso3d[data-tod=night] .i3sky{background:linear-gradient(#141f4b,#2a3d7d 50%,#4a64a6)}
+#iso3dCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:grab}
+#iso3dCv:active{cursor:grabbing}
+#iso3dCv:focus-visible{box-shadow:inset 0 0 0 4px #ffd23f}
+body.iso-3d.iso-on .isoStage{margin:0 auto;height:calc(var(--i3h,60vh) + 4px);max-width:none;position:static}
+body.iso-3d .isoScene,body.iso-3d .isoRooms,body.iso-3d .isoHint{display:none}
+body.iso-3d .isoTop{z-index:6;pointer-events:none}
+body.iso-3d .isoTop>*{pointer-events:auto}
+body.iso-3d .isoList{position:relative;z-index:4;margin-top:0}
+
+/* chuyển 2.5D / 3D */
+.i3sw{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:34px;z-index:7;display:flex;gap:3px;padding:4px;border-radius:999px;background:#fff;box-shadow:0 4px 0 rgba(20,60,120,.28),0 8px 16px rgba(0,30,60,.2);font-family:var(--g)}
+.isoStage:has(.i3sw){position:relative}
+body.iso-3d .i3sw{top:calc(100vh - 62px - 72px);top:calc(100dvh - 62px - 72px);bottom:auto}
+.i3sw button{border:0;border-radius:999px;min-width:56px;min-height:40px;padding:0 12px;background:transparent;color:#3f6a9c;font:800 16px/1 var(--g);cursor:pointer;transition:background .2s}
+.i3sw button[aria-pressed=true]{background:linear-gradient(180deg,#4f9bf5,#2467c9);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.i3sw button:focus-visible,.i3ctl button:focus-visible,.i3rooms button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.i3sw.ld button[data-i3m="3"]{background:repeating-linear-gradient(115deg,#4f9bf5 0 12px,#2f7de0 12px 24px);background-size:200% 100%;animation:i3ld 1.1s linear infinite;color:#fff}
+@keyframes i3ld{to{background-position:-53px 0}}
+/* khi mở tấm Thông báo / Cài đặt / Tìm kiếm: ẩn cụm nút 2.5D/3D và nút máy quay để không lẫn với tấm */
+body.iso-sheet .i3sw,body.iso-sheet .i3ctl,body.iso-sheet .i3hint,body.iso-sheet .i3rooms{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s,visibility 0s .15s}
+
+/* ba góc nhìn */
+.i3rooms{position:absolute;left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.94);box-shadow:0 4px 0 rgba(20,60,120,.22),0 8px 16px rgba(0,30,60,.16);font-family:var(--g);white-space:nowrap}
+.i3rooms button{border:0;border-radius:999px;min-height:42px;padding:0 18px;background:transparent;color:#28466e;font:800 16px/1 var(--g);cursor:pointer}
+.i3rooms button[aria-pressed=true]{background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 72%,#fff),var(--rc));color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.28);box-shadow:inset 0 -3px 0 rgba(0,0,0,.16)}
+
+/* cột nút máy quay */
+.i3ctl{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:104px;z-index:5;display:flex;flex-direction:column;gap:9px}
+.i3ctl button{width:46px;height:46px;border:3px solid #fff;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#173a6b;background:linear-gradient(180deg,#fff,#dfeafa);box-shadow:0 4px 0 rgba(20,60,120,.3),0 8px 14px rgba(0,30,60,.2);transition:transform .12s}
+.i3ctl button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(20,60,120,.3)}
+.i3ctl button[aria-pressed=true]{background:linear-gradient(180deg,#ffe98a,#ffc62e);color:#5a3a00}
+.i3ctl svg{width:22px;height:22px}
+.i3hint{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);z-index:4;margin:0;padding:7px 16px;border-radius:999px;background:rgba(23,58,107,.82);color:#fff;font:700 14px/1.3 var(--g);white-space:nowrap;pointer-events:none;transition:opacity .6s}
+.i3hint.off{opacity:0}
+
+/* thẻ tên bám theo nhân vật */
+.i3tags{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3;transition:opacity .3s}
+.i3tag{left:0;top:0;will-change:transform;touch-action:none}
+.i3tag .pl{transition:transform .18s cubic-bezier(.3,.7,.4,1.6)}
+#iso3d.tiny .i3tag:not(.hv) .pl>span,#iso3d.tiny .i3tag:not(.hv) .bb{display:none}
+#iso3d.tiny .i3tag:not(.hv) .pl{padding:2px;border-width:2px}
+body.iso-zoom .i3tags,body.iso-zoom .i3rooms,body.iso-zoom .i3ctl,body.iso-zoom .i3hint,body.iso-zoom .i3sw{opacity:0;pointer-events:none}
+.i3rooms,.i3ctl,.i3sw{transition:opacity .3s}
+
+#iso3d.mid .i3tag:not(.hv) .bb{display:none}
+#iso3d.mid .i3tag .pl{font-size:13px;padding:2px 10px 2px 2px;border-width:2px}
+#iso3d.mid .i3tag .pl i{width:20px;height:20px}
+/* màn sáng phía trên để chữ đầu trang luôn rõ */
+#iso3d::after{content:"";position:absolute;left:0;right:0;top:0;height:170px;z-index:2;pointer-events:none;background:linear-gradient(rgba(190,232,252,.96),rgba(190,232,252,.72) 45%,rgba(190,232,252,0))}
+#iso3d[data-tod=dusk]::after{background:linear-gradient(rgba(250,196,160,.96),rgba(250,196,160,.7) 45%,rgba(250,196,160,0))}
+#iso3d[data-tod=night]::after{background:linear-gradient(rgba(20,31,75,.95),rgba(20,31,75,.68) 45%,rgba(20,31,75,0))}
+
+/* chữ đầu trang khi cảnh về đêm */
+body.iso-3d.i3night .isoTop h1{color:#fff;text-shadow:0 2px 0 #0d1740}
+body.iso-3d.i3night .isoTop h1 small,body.iso-3d.i3night .isoTop #stats .stL{color:#d5e2ff}
+body.iso-3d #iso3d[data-tod=dusk]~.isoTop h1 small,body.iso-3d #iso3d[data-tod=dusk]~.isoTop #stats .stL{color:#5a2c33}
+
+@media (max-width:700px){
+  #iso3d::after{height:230px}
+  .i3rooms button{padding:0 13px;font-size:15px;min-height:40px}
+  .i3ctl{right:10px;bottom:26px;gap:6px;flex-direction:row}.i3ctl button{width:42px;height:42px;border-width:2px}.i3ctl svg{width:20px;height:20px}
+  .i3tag .pl{font-size:12.5px}
+  .i3hint{font-size:13px;line-height:1.35;left:14px;bottom:84px;transform:none;white-space:normal;max-width:calc(100% - 28px);border-radius:16px;padding:7px 13px}
+}
+@media (prefers-reduced-motion:reduce){.i3sw.ld button{animation:none!important}}
+@media (max-width:384px){.i3ctl{gap:4px;right:8px}.i3ctl button{width:37px;height:37px}.i3sw{left:8px!important}.i3sw button{min-width:48px;padding:0 8px;font-size:15px}}

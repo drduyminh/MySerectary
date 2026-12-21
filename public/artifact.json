@@ -1,6 +1,6 @@
 {
-  "version": "1797470858-8e37",
-  "syncedAt": "2026-12-17T01:48:02.411Z",
+  "version": "1797647571-576f",
+  "syncedAt": "2026-12-21T12:06:37.174Z",
   "files": [
     "app.css",
     "app.js",
@@ -8,6 +8,9 @@
     "index.html",
     "office.css",
     "office.js",
+    "office3d-world.js",
+    "office3d.css",
+    "office3d.js",
     "staff/assist.webp",
     "staff/cal.webp",
     "staff/docs.webp",
@@ -29,6 +32,7 @@
     "staff/sop.webp",
     "staff/sup.webp",
     "staff/today.webp",
-    "staff/tools.webp"
+    "staff/tools.webp",
+    "three-0.160.0.min.js"
   ]
 }

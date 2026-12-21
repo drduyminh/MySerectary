@@ -619,33 +619,6 @@ textarea{min-height:90px;resize:vertical}
 .moviews{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 12px}
 
 
-#fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:8;width:60px;height:60px;border-radius:50%;border:0;background:var(--drape);color:#fff;box-shadow:0 8px 22px rgba(var(--dr),.35);display:grid;place-items:center;transition:transform .15s}
-#fab:hover{transform:scale(1.06)}
-#fab svg{width:28px;height:28px}
-#fab[hidden],#fchat[hidden]{display:none}
-#fchat{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(90px,calc(env(safe-area-inset-bottom) + 90px));z-index:8;width:min(400px,calc(100vw - 36px));height:min(580px,calc(100vh - 130px));display:flex;flex-direction:column;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 40px rgba(31,58,60,.22);overflow:hidden;animation:fup .18s ease-out}
-@keyframes fup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.fh{background:var(--drape);color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.fh b{font-size:16px}
-.fh .x{background:transparent;border:0;color:#fff;font-size:22px;line-height:1;width:40px;height:40px;border-radius:10px}
-.fh .x:hover{background:rgba(255,255,255,.15)}
-.fm2{display:flex;gap:6px;padding:10px 12px 0;flex-wrap:wrap;align-items:center}
-.fm2 .chipbtn{min-height:34px;padding:4px 12px;font-size:13px}
-#fmsgs{flex:1;overflow:auto;padding:6px 12px}
-#fform{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);align-items:flex-end}
-#fform textarea{min-height:46px;max-height:140px;flex:1;font-size:16px}
-@media(max-width:600px){
-#fchat{left:0;right:0;top:0;bottom:auto;width:100%;height:var(--vvh,100vh);height:var(--vvh,100dvh);border:0;border-radius:0;box-shadow:none;animation:none;background:#fff}
-body.fopen{overflow:hidden}
-body.fopen #fab{display:none}
-.fh{padding:6px 6px 6px 14px;flex:none}
-.fm2{padding:8px 12px 6px;flex:none;border-bottom:1px solid var(--line)}
-#fmsgs{min-height:0}
-#fform{flex:none;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
-#fform textarea{min-height:44px;height:44px;padding:10px 12px;resize:none}
-#fform .btn{min-height:44px}
-}
-
 .ntf .k{display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start}
 .ntf .k .kp{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.35;white-space:nowrap;background:color-mix(in srgb,currentColor 14%,#fff)}
 .ntf .k .kp:first-child{background:currentColor}

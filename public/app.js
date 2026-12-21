@@ -711,7 +711,6 @@ function go(v){if(!['today','assist','docs','office','sup','sop','nckh','cal','t
   if(v==='today'||v==='nckh'){loadRecent();requestAnimationFrame(pmFit)}
   if(v==='nckh')glLoad();
   if(v==='today'||v==='cal'){const g=$('#tdEvents .wkg');if(g&&!wkOff)wkToday(g)}
-  const fb=$('#fab');if(fb){fb.hidden=v==='assist';if(v==='assist')$('#fchat').hidden=true}
 }
 
 /* ---------- PubMed recent ---------- */
@@ -2367,19 +2366,6 @@ $('#eD').value=TODAY;
 $('#cf').onsubmit=e=>{e.preventDefault();sendChat()};
 $('#cIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendChat()}});
 $('#cClear').onclick=()=>{if(chatBusy)return;chat=[];renderChat()};
-function fitChat(){const c=$('#fchat');if(!c)return;if(c.hidden||innerWidth>600){c.style.removeProperty('--vvh');c.style.top='';return}
-  const vv=window.visualViewport,h=vv?vv.height:innerHeight;c.style.setProperty('--vvh',Math.round(h)+'px');c.style.top=Math.round(vv?vv.offsetTop:0)+'px';const m=$('#fmsgs');if(m)m.scrollTop=m.scrollHeight}
-if(window.visualViewport){visualViewport.addEventListener('resize',fitChat);visualViewport.addEventListener('scroll',fitChat)}
-window.addEventListener('resize',fitChat);
-const fopen=o=>{$('#fchat').hidden=!o;document.body.classList.toggle('fopen',o);$('#fab').setAttribute('aria-expanded',String(o));if(o){renderChat();fitChat();if(innerWidth>600)setTimeout(()=>$('#fIn').focus(),50)}else fitChat()};
-$('#fIn').addEventListener('focus',()=>setTimeout(fitChat,350));
-$('#fIn').addEventListener('input',e=>{const t=e.target;if(innerWidth>600)return;t.style.height='44px';t.style.height=Math.min(t.scrollHeight+2,120)+'px'});
-$('#fab').onclick=()=>fopen($('#fchat').hidden);
-$('#fClose').onclick=()=>fopen(false);
-$('#fNew').onclick=()=>{if(chatBusy)return;chat=[];renderChat()};
-$('#fform').onsubmit=e=>{e.preventDefault();sendChat($('#fIn'));$('#fIn').style.height=''};
-$('#fIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&innerWidth>600){e.preventDefault();sendChat($('#fIn'))}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#fchat').hidden&&$('#modal').hidden)fopen(false)});
 $('#qGo').onclick=quickParse;
 {const W=148,box=$('#tdFocus');let s=null,eat=false;
  const shut=ex=>box.querySelectorAll('.tkw.open').forEach(w=>{if(w!==ex){w.classList.remove('open');w.querySelector('.tk').style.transform=''}});

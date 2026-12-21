@@ -412,8 +412,7 @@ function roomSign(g,rk){
   el('rect',{x:-3,y:-3,width:w+6,height:h+9,rx:12,fill:shade(TRC,-.2)},t);
   el('rect',{x:-3,y:-3,width:w+6,height:h+6,rx:12,fill:TRC},t);
   el('rect',{x:3,y:3,width:w-6,height:h-6,rx:8,fill:'#f4f8fc'},t);
-  const a=el('text',{x:w/2,y:h*.5,'text-anchor':'middle',fill:'#1e3a6e','font-size':17,'font-weight':800,'font-family':'"Baloo 2",sans-serif','letter-spacing':.5},t);a.textContent=RO.n.toUpperCase();
-  const b=el('text',{x:w/2,y:h*.5+15,'text-anchor':'middle',fill:'#3f6fa8','font-size':12,'font-weight':600,'font-family':'"Baloo 2",sans-serif'},t);b.textContent=n+' nhân viên';
+  const a=el('text',{x:w/2,y:h*.5+1,'text-anchor':'middle','dominant-baseline':'central',fill:'#1e3a6e','font-size':18,'font-weight':800,'font-family':'"Baloo 2",sans-serif','letter-spacing':.5},t);a.textContent=RO.n.toUpperCase();
 }
 const TRC='#3f7fc8';
 
