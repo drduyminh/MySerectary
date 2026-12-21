@@ -7,8 +7,8 @@ export const limits = () => ({ images: true });
 
 const MODEL = (tier) =>
   tier === 'complex'
-    ? process.env.GEMINI_MODEL_COMPLEX || process.env.GEMINI_MODEL || 'gemini-2.5-flash'
-    : process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+    ? process.env.GEMINI_MODEL_COMPLEX || process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
+    : process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
 /* JSON Schema -> tập con OpenAPI mà Gemini nhận: bỏ khoá lạ, kiểu viết hoa */
 const SCHEMA_KEYS = new Set(['type', 'format', 'description', 'nullable', 'enum', 'properties', 'required', 'items', 'minItems', 'maxItems', 'minimum', 'maximum']);
@@ -32,6 +32,9 @@ function cleanSchema(s) {
   return o;
 }
 
+/* Gemini 3.x đòi kết quả công cụ mang đúng id của lệnh gọi. Id tự đặt (fc_…) thì không gửi. */
+const callId = (id) => (id && !String(id).startsWith('fc_') ? { id } : {});
+
 /* Hợp đồng với trình duyệt giữ dạng khối nội dung (text / tool_use / tool_result); đổi sang Gemini ở đây. */
 function toContents(messages, images) {
   const names = new Map(); // id lệnh gọi -> tên công cụ, để ghép kết quả
@@ -44,14 +47,14 @@ function toContents(messages, images) {
       if (b.type === 'text' && b.text) parts.push({ text: b.text });
       else if (b.type === 'tool_use') {
         names.set(b.id, b.name);
-        const p = { functionCall: { name: b.name, args: b.input || {} } };
+        const p = { functionCall: { name: b.name, args: b.input || {}, ...callId(b.id) } };
         if (b.sig) p.thoughtSignature = b.sig;
         parts.push(p);
       } else if (b.type === 'tool_result') {
         let resp;
         try { resp = JSON.parse(b.content); } catch { resp = { result: String(b.content ?? '') }; }
         if (resp === null || typeof resp !== 'object' || Array.isArray(resp)) resp = { result: resp };
-        parts.push({ functionResponse: { name: names.get(b.tool_use_id) || 'tool', response: b.is_error ? { error: String(b.content) } : resp } });
+        parts.push({ functionResponse: { ...callId(b.tool_use_id), name: names.get(b.tool_use_id) || 'tool', response: b.is_error ? { error: String(b.content) } : resp } });
       }
     }
     if (idx === messages.length - 1 && Array.isArray(images) && images.length) {
@@ -97,7 +100,7 @@ export async function messages({ messages, images, tools, tier, max_tokens }) {
   for (const p of (cand.content && cand.content.parts) || []) {
     if (p.thought) continue;
     if (p.functionCall) {
-      const b = { type: 'tool_use', id: `fc_${Date.now().toString(36)}_${n++}`, name: p.functionCall.name, input: p.functionCall.args || {} };
+      const b = { type: 'tool_use', id: p.functionCall.id || `fc_${Date.now().toString(36)}_${n++}`, name: p.functionCall.name, input: p.functionCall.args || {} };
       if (p.thoughtSignature) b.sig = p.thoughtSignature;
       content.push(b);
     } else if (typeof p.text === 'string' && p.text) content.push({ type: 'text', text: p.text });

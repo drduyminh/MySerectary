@@ -178,13 +178,13 @@ await t('AI: một lượt, ảnh, chọn model, giới hạn mỗi ngày', asyn
   const Cl = new Client(); mock.setUser({ sub: 'u9', email: 'z@example.com', name: 'Z' }); await Cl.login();
   const ai = async (b) => (await Cl.api('POST', '/api/ai', b));
   let r = await (await ai({ messages: [{ role: 'user', content: 'xin chào' }] })).json();
-  assert.equal(r.text, 'model=gemini-2.5-flash;images=0;n=1');
+  assert.equal(r.text, 'model=gemini-3.5-flash-lite;images=0;n=1');
   r = await (await ai({ messages: [{ role: 'user', content: 'đọc ảnh' }], images: [{ media_type: 'image/jpeg', data: 'AAAA' }], tier: 'complex' })).json();
-  assert.equal(r.text, 'model=gemini-2.5-flash;images=1;n=1');
+  assert.equal(r.text, 'model=gemini-3.5-flash-lite;images=1;n=1');
   r = await (await ai({ messages: [{ role: 'user', content: 'thêm việc' }], tools: [{ name: 'add_task', description: 'd', input_schema: { type: 'object', additionalProperties: false, properties: { title: { type: 'string' } } } }] })).json();
   assert.equal(r.stop_reason, 'tool_use'); assert.equal(r.content[1].name, 'add_task'); assert.equal(r.content[1].sig, 'sig1');
   const r2 = await (await ai({ messages: [{ role: 'user', content: 'thêm việc' }, { role: 'assistant', content: r.content }, { role: 'user', content: [{ type: 'tool_result', tool_use_id: r.content[1].id, content: '{"ok":true}' }] }], tools: [{ name: 'add_task', description: 'd', input_schema: { type: 'object' } }] })).json();
-  assert.match(r2.text, /fr=\{"name":"add_task","response":\{"ok":true\}\};sig="sig1"/);
+  assert.match(r2.text, /fr=\{"id":"g1","name":"add_task","response":\{"ok":true\}\};sig="sig1"/);
   await ai({ messages: [{ role: 'user', content: '4' }] });
   const over = await ai({ messages: [{ role: 'user', content: '5' }] });
   assert.equal(over.status, 429); assert.equal((await over.json()).error.code, 'rate_limited');

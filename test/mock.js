@@ -66,7 +66,7 @@ export function startMock() {
       const hasToolResult = last.parts.some((x) => x.functionResponse);
       const decl = b.tools && b.tools[0].functionDeclarations;
       if (decl && !hasToolResult) {
-        return json(200, { candidates: [{ finishReason: 'STOP', content: { role: 'model', parts: [{ text: 'Đang thêm. ' }, { functionCall: { name: decl[0].name, args: { title: 'Họp khoa' } }, thoughtSignature: 'sig1' }] } }] });
+        return json(200, { candidates: [{ finishReason: 'STOP', content: { role: 'model', parts: [{ text: 'Đang thêm. ' }, { functionCall: { id: 'g1', name: decl[0].name, args: { title: 'Họp khoa' } }, thoughtSignature: 'sig1' }] } }] });
       }
       const imgs = last.parts.filter((x) => x.inlineData).length;
       const schemaOk = decl ? JSON.stringify(decl[0].parameters) : '';
