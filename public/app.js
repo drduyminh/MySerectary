@@ -705,7 +705,7 @@ function go(v){if(!['today','assist','docs','office','sup','sop','nckh','cal','t
   for(const x of ['today','assist','docs','office','sup','sop','nckh','cal','tools','sport'])$('#v-'+x).hidden=x!==v;
   if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);
   {const cp=$('#calPanel');if(v==='cal')$('#v-cal>.panel').after(cp);else if(cp.parentElement.id!=='v-today')$('#v-today').prepend(cp);const ad=cp.querySelector('[data-go="cal"]');if(ad)ad.hidden=v==='cal'}
-  {const fp=$('#fxPanel');if(fp){if(v==='cal'||v==='sport'){const c=$('#v-'+v);if(c.lastElementChild!==fp)c.append(fp)}else if(fp.parentElement.id!=='v-today'){const a=$('#tdNotes').closest('.panel');a?a.before(fp):$('#v-today').append(fp)}}}
+  {const fp=$('#fxPanel');if(fp){if(v==='cal'){const c=$('#v-cal');if(c.lastElementChild!==fp)c.append(fp)}else if(v==='sport'){const c=$('#v-sport');if(c.firstElementChild!==fp)c.prepend(fp)}else if(fp.parentElement.id!=='v-today'){const a=$('#tdNotes').closest('.panel');a?a.before(fp):$('#v-today').append(fp)}}}
   if(v==='today'||v==='cal'||v==='sport')renderFx();
   if(v==='tools')cxInit();
   if(v==='today'||v==='nckh'){loadRecent();requestAnimationFrame(pmFit)}

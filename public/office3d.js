@@ -143,7 +143,10 @@ const FD=K.FLD,FL=(()=>{const g=new T.Group();g.position.set(FD.X,0,FD.Z);scene.
   const pl=$(`<span class="pl"><i></i><span></span></span>`);pl.querySelector('i').style.background='#e0673a';pl.querySelector('i').innerHTML=window.__sportIcon||'';pl.lastElementChild.textContent='Thể thao';
   const bb=document.createElement('span');bb.className='bb';bb.dataset.isobb='sport';const old=OFF.querySelector('.isoRoom [data-isobb="sport"]');bb.textContent=old?old.textContent:'';b.append(pl,bb);tagBox.appendChild(b);
   b.addEventListener('mouseenter',()=>hover('sport'));b.addEventListener('mouseleave',()=>hover(null));b.addEventListener('focus',()=>hover('sport'));b.addEventListener('blur',()=>hover(null));
-  return {k:'sport',g,px,tag:b,top:V(0,2.4,0),hvT:0,tx:null,ty:null}})();
+  const SP=K.SPORT||{},more=[];                           // bảng tỉ số và khán đài cũng mở tab Thể thao
+  if(SP.SB){const m=new T.Mesh(new T.BoxGeometry(2.5,3.4,.6));m.position.set(SP.SB.x-FD.X,1.7,SP.SB.z-FD.Z);m.visible=false;m.userData.k='sport';g.add(m);more.push(m)}
+  if(SP.ST){const m=new T.Mesh(new T.BoxGeometry(SP.ST.l+.4,2.4,2.0));m.position.set(SP.ST.x-FD.X,1.2,SP.ST.z-.2-FD.Z);m.visible=false;m.userData.k='sport';g.add(m);more.push(m)}
+  return {k:'sport',g,px,more,tag:b,top:V(0,2.4,0),hvT:0,tx:null,ty:null}})();
 const TG=[...MEN,FL],TAGK=Object.assign({sport:FL},MAN);
 let hovK=null;function hover(k){if(hovK===k)return;hovK=k;for(const m of TG){m.hvT=m.k===k?1:0;m.tag.classList.toggle('hv',m.k===k)}cv.style.cursor=k?'pointer':'';wake()}
 
@@ -155,7 +158,14 @@ const PAL={
 };
 let tod='day';const autoTod=()=>{const h=new Date().getHours();return h<5||h>=19?'night':h<7||h>=17?'dusk':'day'};
 function light3(n){tod=n;const p=PAL[n];box.dataset.tod=n;BODY.classList.toggle('i3night',n==='night');sun.color.set(p.sun[0]);sun.intensity=p.sun[1];sun.position.set(p.sun[2][0],p.sun[2][1],p.sun[2][2]).multiplyScalar(1.5);hemi.color.set(p.hemi[0]);hemi.groundColor.set(p.hemi[1]);hemi.intensity=p.hemi[2];
-  MAT.lamp.color.set(p.lamp);K.lampL.forEach(l=>l.intensity=p.pl);R.shadowMap.needsUpdate=true;wake()}
+  MAT.lamp.color.set(p.lamp);K.lampL.forEach(l=>l.intensity=p.pl);if(K.SPORT&&K.SPORT.lights)K.SPORT.lights(n==='night'?1:n==='dusk'?.6:0);R.shadowMap.needsUpdate=true;wake()}
+/* đèn sân theo giờ thật: mỗi phút xem lại giờ, trừ khi anh đã tự bấm đổi ánh sáng */
+let todHand=false;setInterval(()=>{if(todHand)return;const a=autoTod();if(a!==tod)light3(a)},60000);
+/* bảng tỉ số: lấy kết quả gần nhất và trận kế tiếp từ ô Lịch thi đấu */
+let sbKey='';function sbSync(){const S=K.SPORT;if(!S||!S.board)return;let L=[];try{L=typeof FX!=='undefined'&&Array.isArray(FX)?FX:[]}catch(_){}
+  const now=Date.now(),ts=m=>Date.parse(m.t),done=L.filter(m=>Array.isArray(m.sc)&&ts(m)<=now),up=L.filter(m=>!Array.isArray(m.sc)&&ts(m)>now-2*3600e3);
+  const d={last:done.length?done[done.length-1]:null,next:up.length?up[0]:null},k=JSON.stringify(d);if(k===sbKey)return;sbKey=k;S.board(d);wake()}
+setInterval(sbSync,5000);
 
 /* ---------- máy quay: quỹ đạo quanh một điểm ---------- */
 const ISO=Math.PI/4,PIT=.955;            // đúng góc nhìn của ảnh 2.5D: 45 độ, cao 35 độ
@@ -174,7 +184,8 @@ function bound(){to.x=clamp(to.x,-23,18);to.z=clamp(to.z,-13,11.5)}
 const ray=new T.Raycaster(),pl=new T.Plane(V(0,1,0),-.3),ndc=new T.Vector2();
 const setRay=(x,y)=>{const r=cv.getBoundingClientRect();ndc.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam)};
 function ground(x,y){setRay(x,y);const o=V(0,0,0);return ray.ray.intersectPlane(pl,o)&&Math.abs(o.x)<30&&Math.abs(o.z)<24?o:null}
-function pick(x,y){setRay(x,y);const h=ray.intersectObjects(TG.map(m=>m.px),false);return h.length?h[0].object.userData.k:null}
+const PICK=[...TG.map(m=>m.px),...(FL.more||[])];
+function pick(x,y){setRay(x,y);const h=ray.intersectObjects(PICK,false);return h.length?h[0].object.userData.k:null}
 function pan(dx,dy){const k=2*to.d*Math.tan(FOV*Math.PI/360)/H,s=Math.sin(to.az),c=Math.cos(to.az),f=1/Math.max(.35,Math.cos(to.po));to.x+=(-dx*c-dy*s*f)*k;to.z+=(dx*s-dy*c*f)*k;bound()}
 function rot(dx,dy){const k=3.4/Math.min(W,H,900);to.az-=dx*k;to.po=clamp(to.po-dy*k*.8,.16,1.36)}
 
@@ -198,7 +209,7 @@ cv.addEventListener('dblclick',e=>{if(pick(e.clientX,e.clientY))return;free();zo
 cv.addEventListener('keydown',e=>{const k=e.key;if(k==='ArrowLeft')to.az-=.3;else if(k==='ArrowRight')to.az+=.3;else if(k==='ArrowUp')to.po=clamp(to.po-.14,.16,1.36);else if(k==='ArrowDown')to.po=clamp(to.po+.14,.16,1.36);else if(k==='+'||k==='=')zoom(.8);else if(k==='-')zoom(1.25);else if(k==='0')goView('all');else return;e.preventDefault();fly=null;used();wake()});
 function setSpin(on){spin=on;byId('i3spin').setAttribute('aria-pressed',String(on));wake()}
 byId('i3in').onclick=()=>{free();zoom(.72)};byId('i3out').onclick=()=>{free();zoom(1.38)};byId('i3spin').onclick=()=>{const on=!spin;used();setSpin(on)};
-byId('i3home').onclick=()=>{setSpin(false);goView(view||lastRoom)};byId('i3sun').onclick=()=>light3({day:'dusk',dusk:'night',night:'day'}[tod]);
+byId('i3home').onclick=()=>{setSpin(false);goView(view||lastRoom)};byId('i3sun').onclick=()=>{todHand=true;light3({day:'dusk',dusk:'night',night:'day'}[tod])};
 let lastRoom='all';
 box.querySelector('.i3rooms').addEventListener('click',e=>{const b=e.target.closest('[data-i3v]');if(!b)return;const v=b.dataset.i3v;lastRoom=v;setSpin(false);goView(v);LS.set('iso3dV',v);const o=document.querySelector(`.isoRooms [data-room-btn="${v}"]`);if(o)o.click()});
 
@@ -255,7 +266,7 @@ function tags(dt){const far=cur.d*Math.min(1,1),pxu=H/(2*far*Math.tan(FOV*Math.P
 document.addEventListener('visibilitychange',wake);
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('3D bị ngắt, đã chuyển về sảnh 2.5D.');W3=null;loading=null});
 
-light3(autoTod());size();
+light3(autoTod());sbSync();size();
 {const v=LS.get('iso3dV');lastRoom=HOME[v]?v:'all'}
 const g0=fit('all');Object.assign(cur,{...g0,az:g0.az+1.5,po:.8,d:g0.d*1.18});Object.assign(to,cur);frame(0);goView(lastRoom,false,1900);
 setTimeout(()=>byId('i3hint').classList.add('off'),9000);

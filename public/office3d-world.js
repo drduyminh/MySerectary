@@ -364,14 +364,14 @@ hedge(16.6+1.6,-6.2,18.2,-1.6,.95,.85);hedge(18.2,2.2,18.2,7.4,.95,.85);
 // dải vườn phía nam
 hedge(3.8,11.3,6.4,11.3,.8,.8);hedge(3.8,11.3,3.8,13.2,.8,.8);for(let i=0;i<16;i++)tulip(5.0+(i%6)*.36+rr(-.05,.05),0,12.3+Math.floor(i/6)*.42,rr(.42,.6),[RE,'#c99af0',PK_,ORF][i%4],1.1);for(let i=0;i<6;i++)flower(7.4+rr(-.5,.5),0,12.3+rr(-.5,.5),1.5,ORF);
 fingerpost(8.9,11.0,[['Lối ra','#ffffff',.0]],'#3f86c9');pillar(13.6,10.9,1.15);pillar(16.4,10.9,1.15);topi(15,11.4,.72);topi(12.0,11.6,.55);topi(-12.2,11.4,.66);topi(-10.6,11.8,.55);fbush(-7.4,11.6,.62,PK_);fbush(-5.6,11.5,.55,YE);hedge(-3.6,11.4,1.6,11.4,.8,.8);
-for(const [x,z,s,c] of [[-25.2,-7.2,1.25,GREEN],[-23.8,3.6,1.15,GREEN],[-22.8,8.6,1.2,DEEP],[-19.6,-12.4,1.2,DEEP],[-.8,-17.8,1.25,GREEN],[8.8,-13.6,1.15,DEEP],[11.6,-13.9,1.1,GREEN],[15.6,-11.6,1.25,GREEN],[20.4,-4.6,1.2,DEEP],[20.6,5.2,1.2,GREEN],[-17.6,13.4,1.15,GREEN],[-1.2,14.2,1.1,GREEN]])tree(x,0,z,s,c,x);
+for(const [x,z,s,c] of [[-25.2,-7.2,1.25,GREEN],[-23.8,3.6,1.15,GREEN],[-22.8,8.6,1.2,DEEP],[-19.6,-12.4,1.2,DEEP],[-1.6,-19.6,1.25,GREEN],[8.8,-13.6,1.15,DEEP],[11.6,-13.9,1.1,GREEN],[15.6,-11.6,1.25,GREEN],[20.4,-4.6,1.2,DEEP],[20.6,5.2,1.2,GREEN],[-17.6,13.4,1.15,GREEN],[-1.2,14.2,1.1,GREEN]])tree(x,0,z,s,c,x);
 for(let i=0;i<90;i++){const p=ISL[i%3],q=p[Math.floor(rnd()*p.length)],N=[rr(-1,1),rr(-1,1)];const x=q[0]+N[0]*.9,z=q[1]+N[1]*.9;if(S&&!inside(x,z,p))continue;tuft(x,0,z,rr(.2,.32))}
 function inside(x,z,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>z)!==(p[j][1]>z)&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c}
 for(let i=0;i<70;i++){const a=rnd()*6.283,r=rr(18,27);const x=-1+Math.cos(a)*r*1.1,z=Math.sin(a)*r*.75;if(Math.abs(z)<10.4&&x>-21.8&&x<18)continue;if(x>-16&&x<-5&&z<-8&&z>-14)continue;if(x>-4.4&&x<7.2&&z<-8.6&&z>-16.2)continue;tuft(x,0,z,rr(.28,.44))}
 
 /* ---------- sân bóng đá (Thể thao): phía bắc khuôn viên, giữa bãi xe và nhà để xe đạp ----------
    Dựng sau cùng và dùng hạt giống ngẫu nhiên riêng, nên cây cỏ đã có giữ nguyên dáng. */
-const FLD={X:1.4,Z:-12.4,HX:5.3,HZ:3.3,CX:3.8,CZ:2.1};
+const FLD={X:1.4,Z:-12.4,HX:5.3,HZ:3.3,CX:3.8,CZ:2.1},SPORT={};
 {const sd=seed;seed=2026;
  const {X:FX,Z:FZ,HX,HZ,CX:LX,CZ:LZ}=FLD,PXU=96,TW=Math.round(HX*2*PXU),TH=Math.round(HZ*2*PXU);
  // mặt sân: gạch đỏ quanh, viền xi măng, sân cỏ xanh, vạch trắng
@@ -408,9 +408,6 @@ const FLD={X:1.4,Z:-12.4,HX:5.3,HZ:3.3,CX:3.8,CZ:2.1};
   for(const z of [-gw,gw])tri([gx,.03,FZ+z],[gx,gh,FZ+z],[bx2,.03,FZ+z]);
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(UV,2));g.computeVertexNormals();
   const m=new T.Mesh(g,netM);m.renderOrder=2;scene.add(m)}
- // quả bóng
- {const bxp=FX+.55,bz=FZ+.35,r=.15;ball(S,r,'#ffffff',bxp,.04+r,bz,{n:18,m:14});
-  for(const [a,b] of [[0,1],[1.2566,.35],[2.513,.35],[3.77,.35],[5.026,.35],[.63,-.5],[1.88,-.5],[3.14,-.5],[4.4,-.5],[5.65,-.5]]){const c=Math.cos(b);ball(S,.052,'#262a33',bxp+Math.cos(a)*c*r*.9,.04+r+Math.sin(b)*r*.9,bz+Math.sin(a)*c*r*.9,{s:.052})}}
  // hàng rào sắt xanh, vòng trang trí
  const IR='#5f7d63',IRD='#46604a';
  function iron(x0,z0,x1,z1,h){const L=Math.hypot(x1-x0,z1-z0),a=Math.atan2(-(z1-z0),x1-x0),n=Math.max(1,Math.round(L/1.05));
@@ -438,6 +435,132 @@ const FLD={X:1.4,Z:-12.4,HX:5.3,HZ:3.3,CX:3.8,CZ:2.1};
  for(const [x,z] of [[x0+.5,FZ+.95],[x1-.5,FZ-.95]])fbush(x,z,.4,[WHF,'#d9f2b0'],{n:7,c:['#ffd23f','#ffffff']});
  tree(x0-.95,0,z0+.35,1.0,['#2f6f32','#5aa83c','#ffd84a'],.6);for(let i=0;i<14;i++){const a=i*2.4,h=rr(2.2,3.6);ball(S,rr(.09,.13),pick(['#ffd23f','#ffe36b','#f9c51e']),x0-.95+Math.cos(a)*rr(.6,1.5),h,z0+.35+Math.sin(a)*rr(.6,1.5))}
  lampPost(x1-.35,z0+.35);
+ /* ===== khán đài nhỏ có cờ: phía bắc, ngoài hàng rào ===== */
+ const ST={X:FX+2.35,Z:z0-1.05,L:3.6};
+ S.at(ST.X,0,ST.Z,0,()=>{const L=ST.L,CON=['#e4e0d6','#b9b3a6'],SC=['#e0483f','#2f7de0','#f4c534'];
+  for(let i=0;i<3;i++){const z=.5-i*.46,y=.3*(i+1);bx(S,L,y,.46,CON,0,0,z,{b:.03});
+   for(let j=0;j<7;j++){const x=-L/2+.3+j*(L-.6)/6,c=SC[(i+j)%3];bx(S,.36,.09,.3,[c,dark(c,.2)],x,y,z+.03,{b:.03});bx(S,.36,.3,.06,[c,dark(c,.25)],x,y+.05,z-.15,{b:.025})}}
+  bx(S,L+.1,1.05,.12,['#3f86d6','#2a66b0'],0,0,-.96,{b:.03});
+  for(const x of [-L/2,L/2]){bx(S,.1,2.18,.1,['#d4d9df','#9aa3ad'],x,0,-.96,{b:.02});bx(S,.1,1.8,.1,['#d4d9df','#9aa3ad'],x,0,.66,{b:.02})}
+  bx(S,L+.36,.07,1.86,['#4f9bf0','#2f74cf'],0,1.95,-.15,{b:.025,r:[.22,0,0]});
+  for(const x of [-L/2+.06,-.6,.6,L/2-.06])limb(S,[x,.03,.79],[x,.5,.79],.022,'#9aa3ad');limb(S,[-L/2+.06,.5,.79],[L/2-.06,.5,.79],.024,'#9aa3ad')});
+ const flags=[];[['#e0483f','#ffffff'],['#2f7de0','#ffd23f'],['#2fa36b','#ffffff'],['#f39a2b','#1d3b66']].forEach(([a,b],i)=>{const x=ST.X-1.35+i*.9,z=ST.Z-1.03,y0=2.17;
+  limb(S,[x,y0-.12,z],[x,y0+.95,z],.022,'#d4d9df');ball(S,.04,'#ffd23f',x,y0+.98,z);
+  const tx=canvas(64,40,(g,W,H)=>{g.fillStyle=a;g.fillRect(0,0,W,H);g.fillStyle=b;if(i%2)g.fillRect(0,H*.5,W,H*.5);else{g.beginPath();g.moveTo(0,0);g.lineTo(W*.46,H/2);g.lineTo(0,H);g.closePath();g.fill()}});
+  const geo=new T.PlaneGeometry(.56,.34,8,1);geo.translate(.28,0,0);const m=new T.Mesh(geo,new T.MeshLambertMaterial({map:tx,side:T.DoubleSide}));m.position.set(x+.02,y0+.76,z);scene.add(m);
+  flags.push({m,p:geo.attributes.position,b:Float32Array.from(geo.attributes.position.array),ph:i*1.3})});
+ anim.push(t=>{for(const f of flags){const P=f.p,B=f.b;for(let i=0;i<P.count;i++){const x=B[i*3];P.setZ(i,Math.sin(x*8-t*5.5+f.ph)*.07*(x/.56));P.setY(i,B[i*3+1]-Math.sin(x*5-t*3+f.ph)*.015*(x/.56))}P.needsUpdate=true;f.m.geometry.computeVertexNormals()}});
+
+ /* ===== bảng tỉ số điện tử phía sau ghế cầu thủ: trận kế tiếp và kết quả gần nhất ===== */
+ const SB={X:FX-1.3,Z:z0-.55};
+ for(const x of [-.9,.9])bx(S,.14,2.1,.14,['#5a6372','#343b47'],SB.X+x,0,SB.Z,{b:.03});
+ bx(S,2.44,1.34,.22,['#2b3240','#1c212b'],SB.X,1.98,SB.Z,{b:.06});bx(S,2.44,.09,.28,'#e0483f',SB.X,3.3,SB.Z,{b:.03});
+ const sbC=document.createElement('canvas');sbC.width=640;sbC.height=320;const sbT=new T.CanvasTexture(sbC);sbT.colorSpace=T.SRGBColorSpace;sbT.anisotropy=8;
+ {const m=new T.Mesh(new T.PlaneGeometry(2.26,1.13),new T.MeshBasicMaterial({map:sbT}));m.position.set(SB.X,2.65,SB.Z+.112);scene.add(m)}
+ const p2=n=>String(n).padStart(2,'0'),dd=t=>{const d=new Date(t);return p2(d.getDate())+'/'+p2(d.getMonth()+1)},hm=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};
+ function board(d){const g=sbC.getContext('2d'),W=640,H=320;g.clearRect(0,0,W,H);g.fillStyle='#0d1422';g.fillRect(0,0,W,H);
+  g.fillStyle='rgba(255,255,255,.04)';for(let y=3;y<H;y+=7)for(let x=3;x<W;x+=7)g.fillRect(x,y,3,3);
+  g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#ffd23f';g.font='800 34px '+F;g.fillText('BẢNG TỈ SỐ',W/2,44);
+  g.fillStyle='#2c3a55';g.fillRect(W/2-2,66,4,H-84);g.fillRect(24,58,W-48,3);
+  const col=(cx,lab,m,res)=>{g.fillStyle='#8fd0ff';g.font='700 26px '+F;g.fillText(lab,cx,98);
+   if(!m){g.fillStyle='#6f7d96';g.font='700 30px '+F;g.fillText('Chưa có',cx,190);return}
+   g.fillStyle='#ffffff';g.font='800 44px '+F;g.fillText((m.h||'?')+'  ·  '+(m.a||'?'),cx,158);
+   if(res){g.fillStyle='#ffb02e';g.font='800 70px '+F;g.fillText(m.sc[0]+' - '+m.sc[1],cx,238);g.fillStyle='#b9c6dc';g.font='600 26px '+F;g.fillText(dd(m.t),cx,286)}
+   else{g.fillStyle='#ffb02e';g.font='800 54px '+F;g.fillText(hm(m.t),cx,226);g.fillStyle='#b9c6dc';g.font='600 30px '+F;g.fillText('Ngày '+dd(m.t),cx,278)}};
+  col(W/4,'KẾT QUẢ',d&&d.last,1);col(W*3/4,'TRẬN KẾ',d&&d.next,0);sbT.needsUpdate=true}
+ board(null);
+
+ /* ===== đèn sân: bốn cột ở hai đầu sân, tự bật buổi tối ===== */
+ const LH=new Batch(),heads=[],TL=.35;
+ for(const [x,z] of [[x0-.25,z0-.2],[x1+.25,z0-.2],[x0-.25,FZ+.9],[x1+.25,FZ-1.2]]){
+  S.add(cyl(.17,.21,.2,10),'#9aa3ad',x,.1,z);S.add(cyl(.05,.07,3.75,10),['#d4d9df','#8d96a1'],x,2.07,z);
+  const a=Math.atan2(FX-x,FZ-z);S.at(x,3.92,z,a,()=>{bx(S,1.0,.58,.12,['#4a5360','#2f3540'],0,-.29,0,{b:.03,r:[TL,0,0]});limb(S,[0,-.5,-.12],[0,-.15,-.03],.035,'#5a6372')});
+  LH.at(x,3.92,z,a,()=>{for(const [lx,ly] of [[-.25,.13],[.25,.13],[-.25,-.13],[.25,-.13]])LH.add(cyl(.1,.1,.03,14),'#ffffff',lx,ly*Math.cos(TL)-.07*Math.sin(TL),ly*Math.sin(TL)+.07*Math.cos(TL),{r:[1.571+TL,0,0]})});
+  heads.push(V3(x+Math.sin(a)*.15,3.85,z+Math.cos(a)*.15))}
+ const headM=new T.MeshBasicMaterial({color:'#8d96a1'});scene.add(LH.mesh(headM));
+ const fl=[-1,1].map(s=>{const l=new T.PointLight('#fff3d6',0,12,1.2);l.position.set(FX+s*2.6,3.5,FZ);scene.add(l);return l});
+ const poolT=canvas(256,128,(g,W,H)=>{for(const cx of [W*.3,W*.7]){const q=g.createRadialGradient(cx,H/2,0,cx,H/2,W*.42);q.addColorStop(0,'rgba(255,246,214,.85)');q.addColorStop(1,'rgba(255,246,214,0)');g.fillStyle=q;g.fillRect(0,0,W,H)}});
+ const pool=new T.Mesh(new T.PlaneGeometry(LX*2.5,LZ*2.6),new T.MeshBasicMaterial({map:poolT,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));pool.rotation.x=-Math.PI/2;pool.position.set(FX,.06,FZ);pool.renderOrder=3;pool.visible=false;scene.add(pool);
+ const glT=canvas(64,64,(g,W,H)=>{const q=g.createRadialGradient(W/2,H/2,0,W/2,H/2,W/2);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(.25,'rgba(255,244,210,.55)');q.addColorStop(1,'rgba(255,244,210,0)');g.fillStyle=q;g.fillRect(0,0,W,H)});
+ const glows=heads.map(h=>{const s=new T.Sprite(new T.SpriteMaterial({map:glT,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));s.position.copy(h);s.scale.setScalar(1.7);s.visible=false;scene.add(s);return s});
+ let lv=0;function lights(v){lv=v;fl.forEach(l=>l.intensity=v*6);pool.material.opacity=v*.3;pool.visible=v>0;headM.color.set(v>0?mix('#c9cfd6','#fffbe6',Math.min(1,v*1.5)):'#8d96a1');glows.forEach(s=>{s.material.opacity=v*.95;s.visible=v>0})}
+
+ /* ===== cầu thủ nhỏ: hai đội chuyền bóng, sút, ăn mừng khi có bàn ===== */
+ const SKN=['#f3c6a0','#e8b48a','#f6cdae','#d9a27a','#efbd94','#e2ab83'],HAIR=['#23202a','#3a2823','#1f1b20','#6b4226','#2a2535','#4a3020'];
+ function kid(i,shirt,shorts,sock,glove){
+  const mk=f=>{const b=new Batch();f(b);return b.mesh(MAT.solid,false,false)},sk=SKN[i%6],hr=HAIR[i%6],g=new T.Group();
+  const body=mk(b=>{b.add(cap(.15,.17,10),[shirt,dark(shirt,.22)],0,.62,0,{s:[1,1,.78]});b.add(cyl(.15,.155,.15,12),[shorts,dark(shorts,.15)],0,.44,0,{s:[1,1,.8]});b.add(cyl(.05,.055,.07,8),sk,0,.86,0)});
+  const leg=s=>{const m=mk(b=>{limb(b,[0,0,0],[0,-.17,0],.055,sk);limb(b,[0,-.17,0],[0,-.33,0],.05,[sock,dark(sock,.15)]);b.add(sph(10,8),'#262a33',0,-.36,.035,{s:[.058,.045,.095]})});m.position.set(s*.075,.42,0);return m};
+  const arm=s=>{const m=mk(b=>{ball(b,.05,shirt,0,0,0);limb(b,[0,0,0],[0,-.12,0],.048,shirt);limb(b,[0,-.12,0],[0,-.27,0],.038,sk);ball(b,glove?.055:.042,glove||sk,0,-.3,0)});m.position.set(s*.19,.77,0);return m};
+  const head=new T.Group();head.position.y=.86;head.add(mk(b=>{b.add(sph(14,10),sk,0,.15,0,{s:[.155,.15,.15]});b.add(new T.SphereGeometry(1,14,8,0,6.2832,0,1.25),[light(hr,.1),hr],0,.165,-.012,{s:[.165,.16,.165]});
+   for(const s of [-1,1]){ball(b,.022,'#1d1b22',s*.055,.15,.137);b.add(sph(6,5),sk,s*.15,.13,0,{s:[.03,.045,.035]})}}));
+  const lL=leg(1),lR=leg(-1),aL=arm(1),aR=arm(-1);g.add(body,lL,lR,aL,aR,head);g.scale.setScalar(.92);scene.add(g);
+  const sh=new T.Mesh(new T.CircleGeometry(.24,18),new T.MeshBasicMaterial({color:'#10240c',transparent:true,opacity:.24,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.renderOrder=2;scene.add(sh);
+  return {g,body,lL,lR,aL,aR,head,sh,pos:V3(0,0,0),vel:V3(0,0,0),tg:V3(0,0,0),yaw:0,ph:i*1.7,dive:0,dv:0}}
+ const ATT=[1,-1],GL=tm=>FX+ATT[tm]*(LX-.16),XA=FX-LX+.3,XB=FX+LX-.3,ZA=FZ-LZ+.28,ZB=FZ+LZ-.28,BR=.1,cl=(v,a,b)=>v<a?a:v>b?b:v,R2=(a,b)=>a+(b-a)*Math.random();
+ const PLY=[];
+ const mkp=(tm,gk,home,c)=>{const p=kid(PLY.length,...c);p.tm=tm;p.gk=gk;p.home=home;p.pos.set(home[0],0,home[1]);p.tg.copy(p.pos);p.yaw=tm?-1.571:1.571;PLY.push(p);return p};
+ const KA=['#e0483f','#ffffff','#e0483f'],KB=['#2f7de0','#1d3b66','#ffffff'];
+ mkp(0,0,[FX-1.25,FZ-.75],KA);mkp(0,0,[FX-1.0,FZ+.85],KA);mkp(1,0,[FX+1.25,FZ+.75],KB);mkp(1,0,[FX+1.0,FZ-.85],KB);
+ mkp(0,1,[FX-LX+.55,FZ],['#f4c534','#262a33','#f4c534','#3a3f4a']);mkp(1,1,[FX+LX-.55,FZ],['#2fa36b','#262a33','#2fa36b','#ffffff']);
+ const ballTx=canvas(128,64,(g,W,H)=>{g.fillStyle='#ffffff';g.fillRect(0,0,W,H);g.fillStyle='#262a33';for(const [x,y] of [[16,32],[48,12],[48,52],[80,32],[112,12],[112,52],[0,10],[128,10]]){g.beginPath();for(let k=0;k<5;k++){const a=k*1.2566-1.571;g.lineTo(x+Math.cos(a)*8,y+Math.sin(a)*8)}g.fill()}});
+ const BALL=new T.Mesh(new T.SphereGeometry(BR,16,12),new T.MeshLambertMaterial({map:ballTx}));scene.add(BALL);
+ const bsh=new T.Mesh(new T.CircleGeometry(.12,14),new T.MeshBasicMaterial({color:'#10240c',transparent:true,opacity:.28,depthWrite:false}));bsh.rotation.x=-Math.PI/2;bsh.renderOrder=2;scene.add(bsh);
+ const BP=V3(FX,BR,FZ),_ax=V3(),_bq=new T.Quaternion();
+ const SIM={st:'play',own:null,hold:1.2,fly:null,cel:0,tm:-1,wait:0,kick:null,goals:[0,0],clock:0};
+ const field=()=>PLY.filter(p=>!p.gk),mates=p=>PLY.filter(q=>q.tm===p.tm&&!q.gk&&q!==p),keeper=tm=>PLY.find(q=>q.gk&&q.tm===tm);
+ function give(p,h){SIM.own=p;SIM.hold=h||R2(.7,1.5);SIM.fly=null;PLY.forEach(q=>q.recv=false)}
+ function kick(to,h,dur,end){SIM.fly={a:BP.clone(),b:to,h,t:0,dur,end};SIM.own=null}
+ function pass(p,q){const to=q.pos.clone().addScaledVector(q.vel,.45);to.x=cl(to.x,XA,XB);to.z=cl(to.z,ZA,ZB);to.y=BR;const d=Math.hypot(to.x-BP.x,to.z-BP.z);q.recv=true;q.tg.set(to.x,0,to.z);kick(to,d>2.3?.32:.05,Math.max(.35,d/4.4),()=>give(q))}
+ function shoot(p){const tm=1-p.tm,gk=keeper(tm),gx=GL(p.tm),dir=ATT[p.tm],z=FZ+R2(-.82,.82);
+  if(Math.random()<.42){gk.tg.z=z;gk.dv=Math.sign(z-gk.pos.z)||1;kick(V3(gx-dir*.35,.42,z),.1,.6,()=>{gk.dv=0;give(gk,1.2)})}
+  else{const wz=cl(FZ-(z-FZ)*.6+(Math.random()-.5)*.3,FZ-.7,FZ+.7);gk.tg.z=wz;gk.dv=Math.sign(wz-gk.pos.z)||1;
+   kick(V3(gx+dir*.5,R2(.18,.75),z),.12,.62,()=>{SIM.st='goal';SIM.cel=2.8;SIM.tm=p.tm;SIM.goals[p.tm]++;BP.y=BR})}}
+ function decide(p){if(p.gk){const m=field().filter(q=>q.tm===p.tm);pass(p,m[Math.random()*m.length|0]);return}
+  const d=Math.abs(GL(p.tm)-p.pos.x);if(d<2.5&&Math.random()<.6){shoot(p);return}
+  if(Math.random()<.24){const o=field().filter(q=>q.tm!==p.tm).sort((a,b)=>a.pos.distanceTo(p.pos)-b.pos.distanceTo(p.pos))[0];pass(p,o)}else pass(p,mates(p)[0])}
+ function steer(p,sp,dt){const dx=p.tg.x-p.pos.x,dz=p.tg.z-p.pos.z,L=Math.hypot(dx,dz);if(L>.04){const v=Math.min(sp,L*3);p.vel.x+=(dx/L*v-p.vel.x)*Math.min(1,dt*6);p.vel.z+=(dz/L*v-p.vel.z)*Math.min(1,dt*6)}else p.vel.multiplyScalar(Math.max(0,1-dt*8));p.pos.addScaledVector(p.vel,dt)}
+ let prev=null;
+ function step(t){const dt=prev===null?0:cl(t-prev,0,.05);prev=t;SIM.clock+=dt;
+  // bóng đang bay
+  if(SIM.fly){const f=SIM.fly;f.t+=dt;const k=Math.min(1,f.t/f.dur);BP.lerpVectors(f.a,f.b,k);BP.y=f.a.y+(f.b.y-f.a.y)*k+f.h*4*k*(1-k);if(k>=1){SIM.fly=null;f.end()}}
+  if(SIM.st==='play'&&!SIM.fly&&!SIM.own){SIM.st='kickoff';SIM.kick=null}
+  if(SIM.st==='play'&&SIM.own&&dt>0){SIM.hold-=dt;if(SIM.hold<=0)decide(SIM.own)}
+  if(SIM.st==='goal'){SIM.cel-=dt;if(SIM.cel<=0){SIM.st='kickoff';SIM.kick=null;BP.set(FX,BR,FZ);PLY.forEach(q=>q.dv=0)}}
+  if(SIM.st==='kickoff'){if(!SIM.kick){SIM.kick=field().find(q=>q.tm===(SIM.tm<0?0:1-SIM.tm));BP.set(FX,BR,FZ);SIM.wait=1.2}
+   const k=SIM.kick;k.tg.set(FX-ATT[k.tm]*.22,0,FZ);if(Math.hypot(k.pos.x-k.tg.x,k.pos.z-k.tg.z)<.12){SIM.wait-=dt;if(SIM.wait<=0){SIM.st='play';SIM.tm=-1;give(k,.6)}}}
+  // chọn chỗ chạy
+  const bo=SIM.own,atk=bo?bo.tm:SIM.fly&&PLY.find(q=>q.recv)?PLY.find(q=>q.recv).tm:-1;
+  for(const p of PLY){let sp=1.7;
+   if(p.gk){p.tg.x=p.home[0]+ATT[p.tm]*(SIM.st==='goal'?0:.05);if(!p.dv)p.tg.z=cl(FZ+(BP.z-FZ)*.6,FZ-.7,FZ+.7);sp=SIM.fly&&p.dv?3.4:1.3}
+   else if(SIM.st==='goal'){if(p.tm===SIM.tm){const m=mates(p)[0];p.tg.set(GL(p.tm)-ATT[p.tm]*1.3,0,FZ+(p.home[1]>FZ?.35:-.35));sp=2.2}else{p.tg.set(p.home[0],0,p.home[1]);sp=.7}}
+   else if(SIM.st==='kickoff'){if(p!==SIM.kick)p.tg.set(p.home[0],0,p.home[1]);sp=1.4}
+   else if(p.recv){sp=2.3}
+   else if(p===bo){p.tg.set(cl(p.pos.x+ATT[p.tm]*.8,XA,XB),0,cl(p.pos.z+Math.sin(SIM.clock*1.3+p.ph)*.5,ZA,ZB));sp=.95}
+   else if(p.tm===atk){const ref=bo||{pos:BP};p.tg.set(cl(ref.pos.x+ATT[p.tm]*1.2,XA,XB),0,ref.pos.z>FZ?FZ-.85:FZ+.85)}
+   else{const ms=field().filter(q=>q.tm===p.tm).sort((a,b)=>a.pos.distanceTo(BP)-b.pos.distanceTo(BP));
+    if(ms[0]===p)p.tg.set(cl(BP.x-ATT[p.tm]*.45,XA,XB),0,cl(BP.z,ZA,ZB));else{const og=GL(1-p.tm);p.tg.set(cl((BP.x+og)/2,XA,XB),0,FZ+(BP.z-FZ)*.45)}sp=1.5}
+   steer(p,sp,dt);if(!p.gk){p.pos.x=cl(p.pos.x,XA,XB);p.pos.z=cl(p.pos.z,ZA-.1,ZB+.1)}}
+  // không chồng lên nhau
+  for(let i=0;i<PLY.length;i++)for(let j=i+1;j<PLY.length;j++){const a=PLY[i],b=PLY[j],dx=b.pos.x-a.pos.x,dz=b.pos.z-a.pos.z,d=Math.hypot(dx,dz);if(d>0&&d<.36){const k=(.36-d)/2/d;a.pos.x-=dx*k;a.pos.z-=dz*k;b.pos.x+=dx*k;b.pos.z+=dz*k}}
+  // bóng trong chân, trong tay thủ môn
+  const ob=SIM.own;if(ob&&!SIM.fly){const fx=Math.sin(ob.yaw),fz=Math.cos(ob.yaw);if(ob.gk){BP.set(ob.pos.x+fx*.2,.55,ob.pos.z+fz*.2)}else{const nx=ob.pos.x+fx*.22,nz=ob.pos.z+fz*.22;BP.set(BP.x+(nx-BP.x)*Math.min(1,dt*14),BR+Math.abs(Math.sin(SIM.clock*7))*.03,BP.z+(nz-BP.z)*Math.min(1,dt*14))}}
+  // dáng người
+  for(const p of PLY){const s=Math.hypot(p.vel.x,p.vel.z),cel=SIM.st==='goal'&&p.tm===SIM.tm&&!p.gk;
+   const ty=s>.18?Math.atan2(p.vel.x,p.vel.z):Math.atan2(BP.x-p.pos.x,BP.z-p.pos.z);let dy=ty-p.yaw;while(dy>Math.PI)dy-=6.2832;while(dy<-Math.PI)dy+=6.2832;p.yaw+=dy*Math.min(1,dt*9);
+   p.ph+=dt*(5+s*6);const k=Math.min(1,s/1.4),sw=Math.sin(p.ph)*.85*k;p.lL.rotation.x=sw;p.lR.rotation.x=-sw;
+   let jy=Math.abs(Math.sin(p.ph))*.035*k,aZ=0,aX=-sw*.8;
+   if(cel&&Math.hypot(p.tg.x-p.pos.x,p.tg.z-p.pos.z)<.5){jy=Math.abs(Math.sin(SIM.clock*7+p.ph))*.24;aZ=2.6;aX=0}
+   p.dive+=((p.gk&&SIM.fly?p.dv:0)-p.dive)*Math.min(1,dt*(p.gk&&SIM.fly?10:4));
+   if(p.gk&&SIM.own===p){aX=-1.25}
+   p.aL.rotation.set(aX,0,aZ+(p.gk?Math.abs(p.dive)*1.6:0));p.aR.rotation.set(-aX*(aX<-1?-1:1),0,-aZ-(p.gk?Math.abs(p.dive)*1.6:0));
+   p.g.position.set(p.pos.x,jy+Math.abs(p.dive)*.12,p.pos.z);p.g.rotation.set(0,p.yaw,0);p.g.rotateZ(p.dive*.9*Math.sin(p.yaw));
+   p.sh.position.set(p.pos.x,.045,p.pos.z)}
+  // bóng lăn
+  const mvx=BP.x-BALL.position.x,mvz=BP.z-BALL.position.z,mv=Math.hypot(mvx,mvz);if(mv>1e-4&&mv<1){_ax.set(mvz,0,-mvx).normalize();_bq.setFromAxisAngle(_ax,mv/BR);BALL.quaternion.premultiply(_bq)}
+  BALL.position.copy(BP);bsh.position.set(BP.x,.044,BP.z);bsh.scale.setScalar(1/(1+(BP.y-BR)*1.5))}
+ give(PLY[0],1.4);step(0);anim.push(step);
+ Object.assign(SPORT,{board,lights,SIM,PLY,SB:{x:SB.X,z:SB.Z},ST:{x:ST.X,z:ST.Z,l:ST.L},level:()=>lv});
  seed=sd}
 
 /* tia nước hai đài phun */
@@ -449,6 +572,6 @@ anim.push(t=>{ECG.offset.x=t*.22%1});ECG.repeat.set(.6,1);
 scene.add(S.mesh(MAT.solid,true,true));scene.add(LAMPS.mesh(MAT.lamp));
 {const m=new T.InstancedMesh(leafGeo,MAT.leaf,LF.length);LF.forEach((l,i)=>{m.setMatrixAt(i,l[0]);m.setColorAt(i,l[1])});m.receiveShadow=true;m.frustumCulled=false;scene.add(m)}
 const lampL=[[-13.2,3.6,.2],[9.8,3.6,.2],[-1,2.8,2]].map(p=>{const l=new T.PointLight('#ffe2b0',0,12,1.5);l.position.set(p[0],p[1],p[2]);scene.add(l);return l});
-return {scene,U,MAT,anim,walls,lampL,Batch,bx,raw,ball,limb,rbox,sph,cyl,cap,tor,lathe,mix,dark,light,local,CM,CN,FY,FLD,leaves:LF.length};
+return {scene,U,MAT,anim,walls,lampL,Batch,bx,raw,ball,limb,rbox,sph,cyl,cap,tor,lathe,mix,dark,light,local,CM,CN,FY,FLD,SPORT,leaves:LF.length};
 };
 })();
