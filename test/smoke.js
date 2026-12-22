@@ -247,6 +247,17 @@ await t('PWA: manifest, service worker và biểu tượng được phục vụ'
   const h = await fetch(base + '/'); assert.equal(h.headers.get('x-content-type-options'), 'nosniff');
 });
 
+await t('bảng xếp hạng: đọc trang FotMob, cần đăng nhập, có nhớ tạm', async () => {
+  assert.equal((await fetch(base + '/api/pl')).status, 401);
+  const G = new Client(); mock.setUser({ sub: 'u9', email: 'g@example.com', name: 'G' }); await G.login();
+  const j = await (await G.api('GET', '/api/pl')).json();
+  assert.equal(j.src, 'FotMob'); assert.equal(j.rows.length, 20);
+  assert.deepEqual(j.rows[0], { k: 'ARS', n: 'Arsenal', w: 19, d: 0, l: 0, gf: 19, ga: 0, pt: 57, z: 'cl', f: 'WDLWW' });
+  assert.equal(j.rows[19].z, 'rl'); assert.equal(j.rows[5].n, 'Team [5]');
+  await G.api('GET', '/api/pl');
+  assert.equal(mock.calls.filter((c) => c.path === '/leagues/47/table/premier-league').length, 1);
+});
+
 await W.close();
 
 /* Phiên bản thứ hai: danh sách email được phép + giới hạn tốc độ thấp */
@@ -255,6 +266,13 @@ await t('ALLOWED_EMAILS chặn tài khoản lạ', async () => {
   const D = new Client(W2.base); mock.setUser({ sub: 'u7', email: 'la@example.com', name: 'Lạ' });
   const { cb } = await D.login();
   assert.equal(cb.status, 302); assert.match(cb.headers.get('location'), /login=denied/); assert.ok(!D.jar.sid);
+});
+
+await t('bảng xếp hạng: FotMob chặn thì lấy ESPN', async () => {
+  const H = new Client(W2.base); mock.setUser({ sub: 'u10', email: 'bs.a@example.com', name: 'H' }); await H.login();
+  mock.setFotmob(false);
+  const j = await (await H.api('GET', '/api/pl')).json(); mock.setFotmob(true);
+  assert.equal(j.src, 'ESPN'); assert.equal(j.rows[0].k, 'ARS'); assert.equal(j.rows[0].pt, 57); assert.equal(j.rows[19].z, 'rl');
 });
 
 await t('giới hạn tốc độ theo người dùng', async () => {

@@ -10,7 +10,7 @@ export async function startWorker(mockBase, vars = {}, port = 8800 + Math.floor(
     SESSION_SECRET: 'test-secret-test-secret-test-secret',
     GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 'csec',
     GOOGLE_AUTH_BASE: mockBase, GOOGLE_OAUTH_BASE: mockBase, GOOGLE_INFO_BASE: mockBase, GOOGLE_API_BASE: mockBase,
-    NCBI_BASE: mockBase + '/eutils', GEMINI_BASE: mockBase, GEMINI_API_KEY: 'k',
+    NCBI_BASE: mockBase + '/eutils', GEMINI_BASE: mockBase, FOTMOB_BASE: mockBase, ESPN_BASE: mockBase, GEMINI_API_KEY: 'k',
     ALLOWED_EMAILS: ',', ALLOW_ANYONE: '1',
     ...vars,
   };

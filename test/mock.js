@@ -8,6 +8,7 @@ export function startMock() {
   const events = [];
   const files = [];
   let pubmedXml = null;
+  let fotmobOk = true;
 
   const server = http.createServer(async (req, res) => {
     const chunks = [];
@@ -49,6 +50,18 @@ export function startMock() {
     }
     if (url.pathname === '/drive/v3/files' && req.method === 'GET') return json(200, { files: files.map(({ raw: _r, ...x }) => x) });
 
+    // 20 đội giả: đội i thắng 19-i, thua i (mỗi trận 1-0), nên tổng thắng = tổng thua, bàn thắng = bàn thua
+    const teams = Array.from({ length: 20 }, (_, i) => ({ id: 100 + i, name: i === 0 ? 'Arsenal' : i === 1 ? 'Manchester City' : 'Team [' + i + ']', wins: 19 - i, draws: 0, losses: i, pts: (19 - i) * 3 }));
+    if (url.pathname === '/leagues/47/table/premier-league') {
+      if (!fotmobOk) { res.writeHead(403); return res.end('blocked'); }
+      const d = { table: [{ data: { legend: [{ title: 'Champions League', indices: [0, 1, 2, 3] }, { title: 'Relegation', indices: [17, 18, 19] }], table: { all: teams.map((x) => ({ ...x, scoresStr: x.wins + '-' + x.losses })) } }, teamForm: { 100: ['W', 'D', 'L', 'W', 'W'].map((resultString) => ({ resultString })) } }] };
+      res.writeHead(200, { 'content-type': 'text/html' });
+      return res.end('<html><script id="__NEXT_DATA__" type="application/json">' + JSON.stringify({ props: { pageProps: d } }) + '</script></html>');
+    }
+    if (url.pathname === '/apis/v2/sports/soccer/eng.1/standings') {
+      return json(200, { children: [{ standings: { entries: teams.map((x, i) => ({ team: { displayName: x.name }, note: i > 16 ? { description: 'Relegation' } : undefined, stats: Object.entries({ rank: i + 1, wins: x.wins, ties: 0, losses: x.losses, pointsFor: x.wins, pointsAgainst: x.losses, points: x.pts }).map(([name, value]) => ({ name, value })) })).reverse() } }] });
+    }
+
     if (url.pathname === '/eutils/esearch.fcgi') return json(200, { esearchresult: { count: '2', idlist: ['111', '222'] } });
     if (url.pathname === '/eutils/efetch.fcgi') {
       res.writeHead(200, { 'content-type': 'text/xml' });
@@ -80,6 +93,7 @@ export function startMock() {
     ok({
       port, base: `http://127.0.0.1:${port}`, calls, events, files,
       setExpires: (n) => { expires = n; },
+      setFotmob: (v) => { fotmobOk = v; },
       setPubmedXml: (x) => { pubmedXml = x; },
       setUser: (u) => { nextUser = { email_verified: true, picture: '', ...u }; },
       close: () => server.close(),

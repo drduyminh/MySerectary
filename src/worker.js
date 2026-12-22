@@ -5,6 +5,7 @@ import { init, upsertUser, getUser, listDocs, getDoc, setDoc, delDoc, bumpUsage,
 import { signSession, readSession, encrypt, parseCookies, rand } from './security.js';
 import { authUrl, exchangeCode, userInfo, primeToken, callGoogle, revokeToken, forgetToken, GErr } from './google.js';
 import { callPubMed } from './pubmed.js';
+import { standings } from './football.js';
 import * as ai from './ai.js';
 
 const list = (s) => String(s || '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean);
@@ -144,6 +145,9 @@ async function route(req, env, url, R) {
     const payload = server === 'PubMed' ? await callPubMed(tool, args) : await callGoogle(db, user, server, tool, args);
     return R.json({ payload });
   }
+
+  /* ---------- bảng xếp hạng Premier League ---------- */
+  if (p === '/api/pl' && m === 'GET') return R.json(await standings());
 
   /* ---------- AI (Gemini) ---------- */
   if (p === '/api/ai/limits' && m === 'GET') return R.json(ai.limits());
