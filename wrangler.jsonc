@@ -6,6 +6,9 @@
   "compatibility_date": "2026-06-01",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
+  "routes": [
+    { "pattern": "myserectary.duyminh.io.vn", "custom_domain": true }
+  ],
   "observability": { "enabled": true },
 
   // Giao diện (public/) phục vụ thẳng; Worker chỉ chạy cho đăng nhập và API
