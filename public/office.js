@@ -9,6 +9,10 @@ const pt=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
 const NU=12, NV=8;                         // mỗi phòng: 3 x 2 ô, mỗi ô 4 đơn vị
 const VB={x:-300,y:-160,w:720,h:590};
 const VIEWS=['today','cal','assist','nckh','sup','sop','tools','office','docs'];
+/* trang không gắn với nhân viên (không có trong Danh sách nhân viên): sân bóng mở tab Thể thao */
+const PAGES={sport:{n:'Thể thao',r:'Sân bóng đá · Lịch thi đấu',c:'#e0673a',room:'tt'}};
+const SPORT_ROOM={n:'Thể thao',d:'Sân bóng đá',c:'#e0673a'};
+const ROOM_ORDER=['cm','cn','tt'],isRoom=rk=>!!ROOMS[rk]||rk==='tt',isView=v=>VIEWS.includes(v)||!!PAGES[v];
 
 /* hai phòng */
 const ROOMS={
@@ -607,7 +611,7 @@ function station2(root,k,V){
 
 /* ---------- dựng trang ---------- */
 const navIcon=k=>{const s=document.querySelector(`#nav button[data-v="${k}"] svg`);return s?s.outerHTML:''};
-const roomOf=k=>STAFF[k].room;
+const roomOf=k=>STAFF[k]?STAFF[k].room:PAGES[k].room;
 function defsSvg(){
   const sv=el('svg',{width:0,height:0,style:'position:absolute;width:0;height:0','aria-hidden':'true'});
   const defs=el('defs',{},sv);DEFS=defs;
@@ -622,17 +626,34 @@ function defsSvg(){
   document.body.appendChild(sv);
 }
 function setRoom(rk,instant){
-  if(!ROOMS[rk])return;const prev=roomNow;roomNow=rk;
-  for(const r of document.querySelectorAll('.isoRoom')){const on=r.dataset.room===rk;r.classList.toggle('on',on);r.classList.remove('slideL','slideR');if(on&&!instant&&prev!==rk)r.classList.add(rk==='cn'?'slideL':'slideR')}
+  if(!isRoom(rk))return;const prev=roomNow;roomNow=rk;
+  for(const r of document.querySelectorAll('.isoRoom')){const on=r.dataset.room===rk;r.classList.toggle('on',on);r.classList.remove('slideL','slideR');if(on&&!instant&&prev!==rk)r.classList.add(ROOM_ORDER.indexOf(rk)>ROOM_ORDER.indexOf(prev)?'slideL':'slideR')}
   for(const b of document.querySelectorAll('[data-room-btn]')){const on=b.dataset.roomBtn===rk;b.setAttribute('aria-selected',String(on));b.classList.toggle('on',on)}
   try{localStorage.setItem('isoRoom',rk)}catch(_){}
+}
+function swipeRoom(d){const i=ROOM_ORDER.indexOf(roomNow)+d;if(i>=0&&i<ROOM_ORDER.length)setRoom(ROOM_ORDER[i])}
+/* khung cảnh sân bóng đá: bấm vào sân hoặc thẻ Thể thao để mở tab Thể thao */
+function sportField(sc){
+  if(!window.__sportScene)return;
+  const wrap=document.createElement('div');wrap.className='isoRoom isoSport';wrap.dataset.room='tt';sc.appendChild(wrap);
+  const V={x:0,y:0,w:1450,h:1150},p=PAGES.sport;
+  const svg=el('svg',{viewBox:`${V.x} ${V.y} ${V.w} ${V.h}`,role:'group','aria-label':'Sân bóng đá: bấm vào sân để mở tab Thể thao, lịch thi đấu'});wrap.appendChild(svg);
+  const g=el('g',{class:'isoDesk','data-iso':'sport',tabindex:0,role:'button','aria-label':`${p.n}: ${p.r}`},svg);
+  g.innerHTML=window.__sportScene();
+  const tags=document.createElement('div');tags.className='isoTags';wrap.appendChild(tags);
+  const [x,y]=window.__sportTagAt||[725,440],b=document.createElement('button');b.type='button';b.className='isoTag';b.style.setProperty('--tc',p.c);b.dataset.iso='sport';b.tabIndex=-1;b.setAttribute('aria-hidden','true');
+  b.style.left=(x/V.w*100)+'%';b.style.top=(y/V.h*100)+'%';
+  b.innerHTML=`<span class="pl"><i style="background:${p.c}">${window.__sportIcon||''}</i><span>${p.n}<small>Lịch thi đấu</small></span></span><span class="bb" data-isobb="sport"></span>`;tags.appendChild(b);
+  let sx=null;wrap.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+  wrap.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>60)swipeRoom(dx<0?1:-1)},{passive:true});
 }
 function buildScene(){
   defsSvg();
   const sc=document.getElementById('isoScene');
   // nút chuyển phòng
   const sw=document.createElement('div');sw.className='isoRooms';sw.setAttribute('role','tablist');sw.setAttribute('aria-label','Chọn phòng');
-  sw.innerHTML=Object.keys(ROOMS).map(rk=>{const R=ROOMS[rk],n=Object.values(STAFF).filter(s=>s.room===rk).length;return `<button type="button" role="tab" data-room-btn="${rk}" style="--rc:${R.c}"><b>${R.n}</b><small>${n} nhân viên</small></button>`}).join('');
+  sw.innerHTML=Object.keys(ROOMS).map(rk=>{const R=ROOMS[rk],n=Object.values(STAFF).filter(s=>s.room===rk).length;return `<button type="button" role="tab" data-room-btn="${rk}" style="--rc:${R.c}"><b>${R.n.replace(/^Phòng /,'<span class="rp">Phòng </span>')}</b><small>${n} nhân viên</small></button>`}).join('')
+    +`<button type="button" role="tab" data-room-btn="tt" style="--rc:${SPORT_ROOM.c}"><b>${SPORT_ROOM.n}</b><small>${SPORT_ROOM.d}</small></button>`;
   sc.before(sw);
   sw.addEventListener('click',e=>{const b=e.target.closest('[data-room-btn]');if(b)setRoom(b.dataset.roomBtn)});
   for(const rk of Object.keys(ROOMS)){
@@ -651,8 +672,9 @@ function buildScene(){
       tags.appendChild(b)}
     // vuốt ngang để đổi phòng
     let sx=null;wrap.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
-    wrap.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>60)setRoom(dx<0?'cn':'cm')},{passive:true});
+    wrap.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>60)swipeRoom(dx<0?1:-1)},{passive:true});
   }
+  sportField(sc);
   // danh sách nhân viên, chia theo phòng
   const gr=document.getElementById('isoGrid');
   gr.innerHTML=Object.keys(ROOMS).map(rk=>`<h3 class="isoGh" style="--rc:${ROOMS[rk].c}">${ROOMS[rk].n}</h3>`+VIEWS.filter(k=>STAFF[k].room===rk).map(k=>{const s=STAFF[k];return `<button type="button" class="isoCard" data-iso="${k}"><span class="av" style="--cc:${s.c};--ccl:${shade(s.c,.45)}"></span><span class="tx"><b>${s.n}</b><small>${s.r}</small></span><em data-isoem="${k}"></em></button>`}).join('')).join('');
@@ -663,7 +685,7 @@ function buildScene(){
   sc.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('.isoDesk');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openDesk(t.dataset.iso)}});
   for(const n of document.querySelectorAll('.isoDesk')){n.addEventListener('focus',()=>hv(n.dataset.iso,true));n.addEventListener('blur',()=>hv(n.dataset.iso,false))}
   for(const n of [...document.querySelectorAll('.isoTag,.isoDesk'),...gr.querySelectorAll('.isoCard')]){n.addEventListener('mouseenter',()=>hv(n.dataset.iso,true));n.addEventListener('mouseleave',()=>hv(n.dataset.iso,false))}
-  let r0='cm';try{const v=localStorage.getItem('isoRoom');if(ROOMS[v])r0=v}catch(_){}
+  let r0='cm';try{const v=localStorage.getItem('isoRoom');if(isRoom(v))r0=v}catch(_){}
   setRoom(r0,true);
 }
 
@@ -724,12 +746,12 @@ function setLobby(push){
   refresh();window.scrollTo(0,0);
 }
 function showDesk(v){
-  if(!VIEWS.includes(v))v='today';
+  if(!isView(v))v='today';
   const was=document.body.classList.contains('iso-on');
   cur=v;lastDesk=v;document.body.classList.remove('iso-on');document.body.dataset.desk=v;placeTools(false);
-  const s=STAFF[v];
+  const s=STAFF[v]||PAGES[v];
   const B=document.body.style;B.setProperty('--dc',s.c);B.setProperty('--dcl',shade(s.c,.25));B.setProperty('--dcd',shade(s.c,-.28));
-  const w=document.getElementById('isoWho');w.innerHTML=`<span class="av" style="background:${shade(s.c,.55)}"></span><span><b>${s.n}</b><small>${s.r}</small></span>`;w.firstChild.appendChild(portrait(s));
+  const w=document.getElementById('isoWho');w.innerHTML=`<span class="av" style="background:${shade(s.c,.55)}"></span><span><b>${s.n}</b><small>${s.r}</small></span>`;if(STAFF[v])w.firstChild.appendChild(portrait(s));else{w.firstChild.classList.add('pg');w.firstChild.innerHTML=window.__sportIcon||''}
   if(was)window.scrollTo(0,0);
 }
 /* phóng camera vào giữa bàn k */
@@ -745,7 +767,7 @@ function zoomTo(k,on,instant){
   if(instant){svg.getBoundingClientRect();svg.style.transition=''}
 }
 async function openDesk(v){
-  if(!VIEWS.includes(v)||busy)return;
+  if(!isView(v)||busy)return;
   const anim=!RM.matches&&document.body.classList.contains('iso-on');
   busy=true;
   try{
@@ -805,6 +827,6 @@ document.getElementById('isoBack').addEventListener('click',()=>{showOffice(true
 
 buildScene();greet();
 const h0=(window.__isoH0||'').slice(1);
-if(VIEWS.includes(h0))showDesk(h0);else setLobby();
+if(isView(h0))showDesk(h0);else setLobby();
 setInterval(refresh,1500);setInterval(greet,60000);
 })();

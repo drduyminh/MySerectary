@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MySerectary">
 <title>My Serectary</title>
-<meta name="claude:search" content="Văn phòng 3D My Serectary theo phong cách game quản lý tươi sáng: khuôn viên bệnh viện có hai phòng khung xanh, phòng chuyên môn với giường bệnh, tủ thuốc và phòng chức năng với bàn làm việc, ghế chờ, quanh là sân vườn, chòi gỗ, đài phun nước; chín nhân viên đang làm việc. Kéo để xoay 360 độ, chụm để zoom, đổi ngày đêm; bấm vào một người để mở phần việc của người đó. Có nút về sảnh 2.5D, chỉ số việc và lịch, danh sách nhân viên. Giống trò chơi mô phỏng văn phòng kiêm bảng điều khiển cá nhân">
+<meta name="claude:search" content="Văn phòng 3D My Serectary theo phong cách game quản lý tươi sáng: khuôn viên bệnh viện có hai phòng khung xanh, phòng chuyên môn với giường bệnh, tủ thuốc và phòng chức năng với bàn làm việc, ghế chờ, quanh là sân vườn, chòi gỗ, đài phun nước, sân bóng đá với tab Thể thao và lịch thi đấu; chín nhân viên đang làm việc. Kéo để xoay 360 độ, chụm để zoom, đổi ngày đêm; bấm vào một người để mở phần việc của người đó. Có nút về sảnh 2.5D, chỉ số việc và lịch, danh sách nhân viên. Giống trò chơi mô phỏng văn phòng kiêm bảng điều khiển cá nhân">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
 <script>try{var _k=JSON.parse(localStorage.getItem('prefs')||'{}').hbg;if(_k&&_k!=='palm')document.documentElement.setAttribute('data-hbg',_k)}catch(e){}</script>
@@ -53,6 +53,7 @@
     <button data-v="tools"><svg class="nvi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>Công cụ</button>
     <button data-v="office"><svg class="nvi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18"/></svg>Văn phòng</button>
     <button data-v="docs"><svg class="nvi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>Tài liệu</button>
+    <button data-v="sport"><svg class="nvi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5l4 2.9-1.5 4.7h-5L8 10.4z"/></svg>Thể thao</button>
   </nav>
 </div></header>
 
@@ -192,6 +193,8 @@
   </div>
 </section>
 
+<section id="v-sport" hidden></section>
+
 <section id="v-cal" hidden>
   <div class="panel"><h2>Thêm lịch</h2>
     <form id="addEv" class="add">
@@ -214,6 +217,6 @@
 <div id="toast" hidden></div>
 <div class="pmDlg" id="pmDlg" hidden><div class="pmDb" role="dialog" aria-modal="true" aria-labelledby="pmDt"></div></div>
 
-<script src="runtime.js" data-after="office.js office3d.js"></script>
+<script src="runtime.js" data-after="sport.js office.js office3d.js"></script>
 </body>
 </html>

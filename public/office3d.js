@@ -26,9 +26,9 @@ const info=k=>{const c=OFF.querySelector(`.isoCard[data-iso="${k}"]`),t=document
 
 /* ---------- khung giao diện ---------- */
 const box=$(`<div id="iso3d" hidden><div class="i3sky"></div><canvas id="iso3dCv" tabindex="0" role="application" aria-label="Văn phòng 3D. Kéo để xoay, chụm hoặc lăn chuột để phóng to, phím mũi tên để xoay, phím cộng trừ để zoom."></canvas><div class="i3tags" id="i3tags"></div>
- <div class="i3rooms" role="group" aria-label="Chọn góc nhìn"><button type="button" data-i3v="all" style="--rc:#e0873a">Toàn cảnh</button><button type="button" data-i3v="cm" style="--rc:#2f7de0">Chuyên môn</button><button type="button" data-i3v="cn" style="--rc:#2fa36b">Chức năng</button></div>
+ <div class="i3rooms" role="group" aria-label="Chọn góc nhìn"><button type="button" data-i3v="all" style="--rc:#e0873a">Toàn cảnh</button><button type="button" data-i3v="cm" style="--rc:#2f7de0">Chuyên môn</button><button type="button" data-i3v="cn" style="--rc:#2fa36b">Chức năng</button><button type="button" data-i3v="tt" style="--rc:#e0673a">Thể thao</button></div>
  <div class="i3ctl" role="group" aria-label="Điều khiển máy quay"><button type="button" id="i3in" aria-label="Phóng to" title="Phóng to">${ic('<path d="M12 5v14M5 12h14"/>')}</button><button type="button" id="i3out" aria-label="Thu nhỏ" title="Thu nhỏ">${ic('<path d="M5 12h14"/>')}</button><button type="button" id="i3spin" aria-label="Tự xoay 360 độ" title="Tự xoay 360°" aria-pressed="false">${ic('<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v4.5h-4.5"/>')}</button><button type="button" id="i3sun" aria-label="Đổi ánh sáng ngày, hoàng hôn, đêm" title="Đổi ánh sáng">${ic('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.2 5.2l1.8 1.8M17 17l1.8 1.8M5.2 18.8 7 17M17 7l1.8-1.8"/>')}</button><button type="button" id="i3home" aria-label="Về góc nhìn ban đầu" title="Về góc ban đầu">${ic('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>')}</button></div>
- <p class="i3hint" id="i3hint">Kéo để xoay · ${matchMedia('(pointer:coarse)').matches?'chụm':'lăn chuột hoặc chụm'} để zoom · bấm nhân viên để mở việc</p></div>`);
+ <p class="i3hint" id="i3hint">Kéo để xoay · ${matchMedia('(pointer:coarse)').matches?'chụm':'lăn chuột hoặc chụm'} để zoom · bấm nhân viên hoặc sân bóng để mở việc</p></div>`);
 const sw=$(`<div class="i3sw" role="group" aria-label="Kiểu hiển thị"><button type="button" data-i3m="2">2.5D</button><button type="button" data-i3m="3">3D</button></div>`);
 OFF.insertBefore(box,OFF.firstChild);STG.appendChild(sw);
 const cv=box.querySelector('canvas'),tagBox=box.querySelector('#i3tags'),byId=i=>document.getElementById(i);
@@ -136,7 +136,16 @@ for(const m of MEN){const i=info(m.k),b=document.createElement('button');b.type=
   b.setAttribute('aria-label',i.n+': '+i.r);const pl=$(`<span class="pl"><i></i><span></span></span>`);pl.querySelector('i').style.background=i.c;pl.querySelector('i').innerHTML=i.ic;pl.lastElementChild.textContent=i.n;
   const bb=document.createElement('span');bb.className='bb';bb.dataset.isobb=m.k;const old=OFF.querySelector(`[data-isoem="${m.k}"]`);bb.textContent=old?old.textContent:'';b.append(pl,bb);tagBox.appendChild(b);m.tag=b;m.tx=m.ty=null;
   b.addEventListener('mouseenter',()=>hover(m.k));b.addEventListener('mouseleave',()=>hover(null));b.addEventListener('focus',()=>hover(m.k));b.addEventListener('blur',()=>hover(null))}
-let hovK=null;function hover(k){if(hovK===k)return;hovK=k;for(const m of MEN){m.hvT=m.k===k?1:0;m.tag.classList.toggle('hv',m.k===k)}cv.style.cursor=k?'pointer':'';wake()}
+/* sân bóng đá: thẻ Thể thao nổi trên sân và vùng bấm phủ cả sân, mở tab Thể thao */
+const FD=K.FLD,FL=(()=>{const g=new T.Group();g.position.set(FD.X,0,FD.Z);scene.add(g);
+  const px=new T.Mesh(new T.BoxGeometry(FD.HX*2,1.2,FD.HZ*2));px.position.y=.6;px.visible=false;px.userData.k='sport';g.add(px);
+  const b=document.createElement('button');b.type='button';b.className='isoTag i3tag';b.dataset.iso='sport';b.style.setProperty('--tc','#e0673a');b.setAttribute('aria-label','Thể thao: sân bóng đá, lịch thi đấu');
+  const pl=$(`<span class="pl"><i></i><span></span></span>`);pl.querySelector('i').style.background='#e0673a';pl.querySelector('i').innerHTML=window.__sportIcon||'';pl.lastElementChild.textContent='Thể thao';
+  const bb=document.createElement('span');bb.className='bb';bb.dataset.isobb='sport';const old=OFF.querySelector('.isoRoom [data-isobb="sport"]');bb.textContent=old?old.textContent:'';b.append(pl,bb);tagBox.appendChild(b);
+  b.addEventListener('mouseenter',()=>hover('sport'));b.addEventListener('mouseleave',()=>hover(null));b.addEventListener('focus',()=>hover('sport'));b.addEventListener('blur',()=>hover(null));
+  return {k:'sport',g,px,tag:b,top:V(0,2.4,0),hvT:0,tx:null,ty:null}})();
+const TG=[...MEN,FL],TAGK=Object.assign({sport:FL},MAN);
+let hovK=null;function hover(k){if(hovK===k)return;hovK=k;for(const m of TG){m.hvT=m.k===k?1:0;m.tag.classList.toggle('hv',m.k===k)}cv.style.cursor=k?'pointer':'';wake()}
 
 /* ---------- ánh sáng theo giờ ---------- */
 const PAL={
@@ -150,7 +159,7 @@ function light3(n){tod=n;const p=PAL[n];box.dataset.tod=n;BODY.classList.toggle(
 
 /* ---------- máy quay: quỹ đạo quanh một điểm ---------- */
 const ISO=Math.PI/4,PIT=.955;            // đúng góc nhìn của ảnh 2.5D: 45 độ, cao 35 độ
-const HOME={all:{t:[-1.2,1.5,0],az:ISO,po:.93,r:[17.2,7.6]},cm:{t:[K.CM.X+K.CM.LX/2,2.05,K.CM.Z+K.CM.LZ/2],az:ISO,po:PIT,r:[3.75,4.85]},cn:{t:[K.CN.X+K.CN.LX/2,2.05,K.CN.Z+K.CN.LZ/2],az:ISO,po:PIT,r:[4.2,5.4]}};
+const HOME={tt:{t:[K.FLD.X,1.0,K.FLD.Z],az:ISO,po:PIT,r:[K.FLD.HX-.4,K.FLD.HZ]},all:{t:[-1.2,1.5,0],az:ISO,po:.93,r:[17.2,7.6]},cm:{t:[K.CM.X+K.CM.LX/2,2.05,K.CM.Z+K.CM.LZ/2],az:ISO,po:PIT,r:[3.75,4.85]},cn:{t:[K.CN.X+K.CN.LX/2,2.05,K.CN.Z+K.CN.LZ/2],az:ISO,po:PIT,r:[4.2,5.4]}};
 const FOV=20,cur={x:0,y:0,z:0,az:.6,po:.95,d:60},to={x:0,y:0,z:0,az:.6,po:.95,d:60};let view='all',fly=null,vAz=0,vPo=0,W=1,H=1,freeT=0,freeB=0,maxD=90,spin=false,desk=null;
 const wrap=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a},clamp=(x,a,b)=>x<a?a:x>b?b:x;
 function fit(v){const h=HOME[v],tan=Math.tan(FOV*Math.PI/360),asp=W/H,fh=Math.max(.35,(H-freeT-freeB)/H);let az=h.az,[hw,hd]=h.r;
@@ -165,7 +174,7 @@ function bound(){to.x=clamp(to.x,-23,18);to.z=clamp(to.z,-13,11.5)}
 const ray=new T.Raycaster(),pl=new T.Plane(V(0,1,0),-.3),ndc=new T.Vector2();
 const setRay=(x,y)=>{const r=cv.getBoundingClientRect();ndc.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam)};
 function ground(x,y){setRay(x,y);const o=V(0,0,0);return ray.ray.intersectPlane(pl,o)&&Math.abs(o.x)<30&&Math.abs(o.z)<24?o:null}
-function pick(x,y){setRay(x,y);const h=ray.intersectObjects(MEN.map(m=>m.px),false);return h.length?h[0].object.userData.k:null}
+function pick(x,y){setRay(x,y);const h=ray.intersectObjects(TG.map(m=>m.px),false);return h.length?h[0].object.userData.k:null}
 function pan(dx,dy){const k=2*to.d*Math.tan(FOV*Math.PI/360)/H,s=Math.sin(to.az),c=Math.cos(to.az),f=1/Math.max(.35,Math.cos(to.po));to.x+=(-dx*c-dy*s*f)*k;to.z+=(dx*s-dy*c*f)*k;bound()}
 function rot(dx,dy){const k=3.4/Math.min(W,H,900);to.az-=dx*k;to.po=clamp(to.po-dy*k*.8,.16,1.36)}
 
@@ -174,14 +183,14 @@ const P=new Map();let moved=0,downT=0,downK=null,pinch=0,lastM=0,idleT=0;
 const used=()=>{byId('i3hint').classList.add('off');idleT=performance.now();if(spin)setSpin(false)};
 const down=(e,k)=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===1){moved=0;downT=performance.now();downK=k||pick(e.clientX,e.clientY);vAz=vPo=0;fly=null;Object.assign(to,cur)}else{moved=99;pinch=0}};
 cv.addEventListener('pointerdown',e=>down(e));
-for(const m of MEN)m.tag.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')down(e,m.k)});   // ngón tay đặt lên thẻ tên vẫn xoay, chụm được
+for(const m of TG)m.tag.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')down(e,m.k)});   // ngón tay đặt lên thẻ tên vẫn xoay, chụm được
 cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);
   if(!p){if(e.pointerType==='mouse')hover(pick(e.clientX,e.clientY));return}
   const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
   if(P.size===1){moved+=Math.abs(dx)+Math.abs(dy);if(moved<7)return;if(hovK)hover(null);free();used();if(e.shiftKey||e.buttons===2||e.buttons===4)pan(dx,dy);else{rot(dx,dy);const n=performance.now(),dt=Math.max(8,n-lastM);lastM=n;vAz=vAz*.5-dx*3.4/Math.min(W,H,900)/dt*16*.5;vPo=0}}
   else if(P.size===2){const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2,an=Math.atan2(b.y-a.y,b.x-a.x);free();used();if(pinch){const q=pinch;to.d=clamp(to.d*q.d/d,11,maxD);pan(cx-q.x,cy-q.y);to.az+=wrap(an-q.an)}pinch={d,x:cx,y:cy,an}}
   wake()});
-const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);pinch=0;if(P.size)return;if(performance.now()-lastM>90)vAz=0;if(e.type==='pointerup'&&moved<7&&performance.now()-downT<600&&e.button<1){const k=downK||pick(e.clientX,e.clientY);if(k)MAN[k].tag.click()}wake()};
+const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);pinch=0;if(P.size)return;if(performance.now()-lastM>90)vAz=0;if(e.type==='pointerup'&&moved<7&&performance.now()-downT<600&&e.button<1){const k=downK||pick(e.clientX,e.clientY);if(k)TAGK[k].tag.click()}wake()};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('pointerleave',()=>{if(!P.size)hover(null)});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('wheel',e=>{e.preventDefault();free();used();zoom(Math.exp(clamp(e.deltaY*(e.deltaMode?16:1),-120,120)*(e.ctrlKey?.008:.0016)),e.clientX,e.clientY)},{passive:false});
@@ -194,12 +203,12 @@ let lastRoom='all';
 box.querySelector('.i3rooms').addEventListener('click',e=>{const b=e.target.closest('[data-i3v]');if(!b)return;const v=b.dataset.i3v;lastRoom=v;setSpin(false);goView(v);LS.set('iso3dV',v);const o=document.querySelector(`.isoRooms [data-room-btn="${v}"]`);if(o)o.click()});
 
 /* ---------- bay vào bàn khi mở việc, bay ra khi quay lại ---------- */
-function close(k){const m=MAN[k],p=m.g.position,yaw=Math.abs(m.p.at[2])>2?0:m.p.at[2],side=yaw+clamp(wrap(cur.az-yaw),-.55,.55);return {x:p.x,y:1.95,z:p.z,az:cur.az+wrap(side-cur.az),po:1.2,d:9.8*Math.max(1,.62*H/W)}}
+function close(k){if(k==='sport')return {x:FD.X,y:.6,z:FD.Z,az:cur.az+wrap(ISO-cur.az),po:1.05,d:15*Math.max(1,.62*H/W)};const m=MAN[k],p=m.g.position,yaw=Math.abs(m.p.at[2])>2?0:m.p.at[2],side=yaw+clamp(wrap(cur.az-yaw),-.55,.55);return {x:p.x,y:1.95,z:p.z,az:cur.az+wrap(side-cur.az),po:1.2,d:9.8*Math.max(1,.62*H/W)}}
 let before=null,openT=-1e4;
-OFF.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-iso]');if(!t||mode!=='3'||!MAN[t.dataset.iso]||!BODY.classList.contains('iso-on')||performance.now()-openT<1500)return;openT=performance.now();desk=t.dataset.iso;setSpin(false);before={...to,v:view};used();start(close(desk),780)},true);
+OFF.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-iso]');if(!t||mode!=='3'||!TAGK[t.dataset.iso]||!BODY.classList.contains('iso-on')||performance.now()-openT<1500)return;openT=performance.now();desk=t.dataset.iso;setSpin(false);before={...to,v:view};used();start(close(desk),780)},true);
 let wasOn=BODY.classList.contains('iso-on');
 new MutationObserver(()=>{const on=BODY.classList.contains('iso-on');if(!on&&BODY.dataset.desk)desk=BODY.dataset.desk;if(on===wasOn)return;wasOn=on;if(mode!=='3')return;
-  if(on){size();if(desk&&MAN[desk]){Object.assign(cur,close(desk));Object.assign(to,cur);const b=before;setTimeout(()=>{if(mode!=='3'||!BODY.classList.contains('iso-on')||P.size)return;if(b&&!b.v){const {v,...q}=b;start(q,1000)}else goView(b&&b.v||lastRoom,false,1000)},300)}else goView(lastRoom,true);wake()}}).observe(BODY,{attributes:true,attributeFilter:['class','data-desk']});
+  if(on){size();if(desk&&TAGK[desk]){Object.assign(cur,close(desk));Object.assign(to,cur);const b=before;setTimeout(()=>{if(mode!=='3'||!BODY.classList.contains('iso-on')||P.size)return;if(b&&!b.v){const {v,...q}=b;start(q,1000)}else goView(b&&b.v||lastRoom,false,1000)},300)}else goView(lastRoom,true);wake()}}).observe(BODY,{attributes:true,attributeFilter:['class','data-desk']});
 
 /* ---------- kích thước ---------- */
 let dpr=Math.min(window.devicePixelRatio||1,2);
@@ -239,7 +248,7 @@ function frame(dt){
   R.render(scene,cam);tags(dt)}
 /* thẻ tên: bám theo đầu nhân vật, tự né nhau; nhìn xa thì chỉ còn biểu tượng */
 function tags(dt){const far=cur.d*Math.min(1,1),pxu=H/(2*far*Math.tan(FOV*Math.PI/360)),tiny=pxu<(W<701?17.5:16);box.classList.toggle('tiny',tiny);box.classList.toggle('mid',!tiny&&pxu<26);const L=[];
-  for(const m of MEN){tmp.copy(m.top);m.g.localToWorld(tmp);tmp.project(cam);const x=(tmp.x*.5+.5)*W,y=(-tmp.y*.5+.5)*H-4,off=tmp.z>1||x<-60||x>W+60||y<freeT+26||y>H+40;
+  for(const m of TG){tmp.copy(m.top);m.g.localToWorld(tmp);tmp.project(cam);const x=(tmp.x*.5+.5)*W,y=(-tmp.y*.5+.5)*H-4,off=tmp.z>1||x<-60||x>W+60||y<freeT+26||y>H+40;
     m.tag.style.visibility=off?'hidden':'';if(off){m.tx=null;continue}const tk=(tiny?1:pxu<26?2:3)+(m.hvT?10:0);if(!m.tw||m.tn!==tk){m.tw=m.tag.offsetWidth;m.th=m.tag.offsetHeight;m.tn=tk}L.push({m,x,y,z:tmp.z,w:m.tw,h:m.th})}
   L.sort((a,b)=>a.z-b.z);for(let i=1;i<L.length;i++)for(let r=0;r<4;r++){let hit=false;for(let j=0;j<i;j++){const a=L[i],b=L[j],ox=(a.w+b.w)/2-Math.abs(a.x-b.x),oy=a.y>b.y?b.y-(a.y-a.h):a.y-(b.y-b.h);if(ox>2&&oy>1&&a.y-a.h<b.y&&b.y-b.h<a.y){a.y=b.y-b.h-1;hit=true}}if(!hit)break}
   const s=P.size||fly?.55:.35;L.forEach((l,i)=>{const m=l.m;if(m.tx===null){m.tx=l.x;m.ty=l.y;m.oy=l.y}m.tx=l.x;const dy=l.y-m.ty;m.ty=Math.abs(dy)>60?l.y:m.ty+dy*s;m.tag.style.transform=`translate3d(${m.tx.toFixed(1)}px,${m.ty.toFixed(1)}px,0) translate(-50%,-100%)`;m.tag.style.zIndex=String(m.hvT?99:L.length-i)})}

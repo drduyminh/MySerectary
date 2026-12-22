@@ -212,11 +212,11 @@ await t('tệp tĩnh: index.html và runtime.js được phục vụ', async () 
   assert.equal((await fetch(base + '/runtime.js')).status, 200);
 });
 
-await t('tệp tĩnh MySerectary: office.js, office3d.js nạp sau app.js, ảnh staff/ được phục vụ', async () => {
+await t('tệp tĩnh MySerectary: sport.js, office.js, office3d.js nạp sau app.js, ảnh staff/ được phục vụ', async () => {
   const html = await (await fetch(base + '/')).text();
-  assert.match(html, /<script src="runtime\.js" data-after="office\.js office3d\.js"><\/script>/);
-  assert.doesNotMatch(html, /<script src="(app|office|office3d)\.js">/);
-  for (const f of ['office.js', 'office.css', 'office3d.js', 'office3d.css', 'office3d-world.js', 'three-0.160.0.min.js']) {
+  assert.match(html, /<script src="runtime\.js" data-after="sport\.js office\.js office3d\.js"><\/script>/);
+  assert.doesNotMatch(html, /<script src="(app|sport|office|office3d)\.js">/);
+  for (const f of ['sport.js', 'office.js', 'office.css', 'office3d.js', 'office3d.css', 'office3d-world.js', 'three-0.160.0.min.js']) {
     assert.equal((await fetch(base + '/' + f)).status, 200, f);
   }
   const img = await fetch(base + '/staff/room2_cm.webp'); assert.equal(img.status, 200);

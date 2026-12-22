@@ -71,3 +71,6 @@ body.iso-3d #iso3d[data-tod=dusk]~.isoTop h1 small,body.iso-3d #iso3d[data-tod=d
 }
 @media (prefers-reduced-motion:reduce){.i3sw.ld button{animation:none!important}}
 @media (max-width:384px){.i3ctl{gap:4px;right:8px}.i3ctl button{width:37px;height:37px}.i3sw{left:8px!important}.i3sw button{min-width:48px;padding:0 8px;font-size:15px}}
+/* bốn nút góc nhìn (thêm Thể thao) trên màn hẹp */
+@media (max-width:480px){.i3rooms{gap:2px;padding:3px}.i3rooms button{padding:0 9px;font-size:13.5px;min-height:38px}}
+@media (max-width:370px){.i3rooms button{padding:0 7px;font-size:12.5px}}
