@@ -1,5 +1,5 @@
 {
-  // MySerectary 2.0 trên Cloudflare Workers → https://myserectary.drduyminh.workers.dev. Hướng dẫn: README.md
+  // My Serectary trên Cloudflare Workers → https://myserectary.drduyminh.workers.dev. Hướng dẫn: README.md
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "myserectary",
   "main": "src/worker.js",
@@ -18,7 +18,7 @@
     "run_worker_first": ["/api/*", "/auth/*", "/healthz"]
   },
 
-  // Cơ sở dữ liệu D1 riêng của MySerectary (đã được Cloudflare tạo ở lần deploy đầu)
+  // Cơ sở dữ liệu D1 riêng của My Serectary (đã được Cloudflare tạo ở lần deploy đầu)
   "d1_databases": [
     { "binding": "DB", "database_name": "myserectary", "database_id": "3cef1f66-1884-42d9-a86e-76bc9706726a" }
   ],

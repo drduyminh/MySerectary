@@ -58,39 +58,10 @@ function subscribe(){
 }
 
 /* ---------- header & nav ---------- */
-/* ---------- hình nền đầu trang ---------- */
-const HBG_DEF=(()=>{const r=document.documentElement,w=!r.classList.contains('thm-ok');r.classList.add('thm-ok');try{return getComputedStyle($('header')).backgroundImage}catch{return ''}finally{if(w)r.classList.remove('thm-ok')}})();
-function hbgStars(n){let x=7,o='';for(let i=0;i<n;i++){x=(x*9301+49297)%233280;const a=x/233280;x=(x*9301+49297)%233280;const b=x/233280;x=(x*9301+49297)%233280;const c=x/233280;o+=`<circle cx="${Math.round(a*1200)}" cy="${Math.round(b*430)}" r="${(.6+c*1.5).toFixed(1)}" fill="#fff" opacity="${(.35+c*.6).toFixed(2)}"/>`}return o}
-const HBG=[
- {k:'palm',n:'Lá cọ',c:'#2d6248'},
- {k:'sea',n:'Biển xanh',c:'#12506a',svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a2a45"/><stop offset=".6" stop-color="#14607a"/><stop offset="1" stop-color="#2a8f9a"/></linearGradient><radialGradient id="s" cx=".8" cy=".35" r=".5"><stop offset="0" stop-color="#bff0ea" stop-opacity=".45"/><stop offset="1" stop-color="#bff0ea" stop-opacity="0"/></radialGradient></defs><rect width="1200" height="520" fill="url(#g)"/><rect width="1200" height="520" fill="url(#s)"/><path d="M0 330C150 296 300 362 450 332S750 298 900 334 1070 360 1200 328V520H0Z" fill="#46aeb0" opacity=".22"/><path d="M0 385C200 352 360 420 600 386S1000 352 1200 392V520H0Z" fill="#7fd0cb" opacity=".2"/><path d="M0 440C220 414 380 468 640 440S1010 416 1200 446V520H0Z" fill="#b7ece4" opacity=".16"/></svg>'},
- {k:'dusk',n:'Hoàng hôn',c:'#5a2a58',svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241043"/><stop offset=".55" stop-color="#7a2c63"/><stop offset="1" stop-color="#d8695c"/></linearGradient><radialGradient id="s" cx=".78" cy=".78" r=".4"><stop offset="0" stop-color="#ffd08a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd08a" stop-opacity="0"/></radialGradient></defs><rect width="1200" height="520" fill="url(#g)"/><rect width="1200" height="520" fill="url(#s)"/><circle cx="936" cy="410" r="62" fill="#ffc783" opacity=".8"/><path d="M0 430L120 380 230 420 360 350 500 430 640 370 780 440 900 400 1040 450 1200 390V520H0Z" fill="#3a1646" opacity=".72"/><path d="M0 480L160 440 320 485 480 450 660 492 860 455 1040 490 1200 462V520H0Z" fill="#240e33" opacity=".85"/></svg>'},
- {k:'mist',n:'Núi sương',c:'#2c5b6b',svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16394a"/><stop offset=".65" stop-color="#3f7a88"/><stop offset="1" stop-color="#8ebfc0"/></linearGradient><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#e9f6f3" stop-opacity=".55"/></linearGradient></defs><rect width="1200" height="520" fill="url(#g)"/><path d="M0 330L110 270 200 320 330 220 470 330 580 260 700 340 840 240 980 330 1100 280 1200 330V520H0Z" fill="#15404f" opacity=".5"/><path d="M0 400L140 340 260 400 400 320 540 410 700 340 860 420 1020 350 1200 420V520H0Z" fill="#0f3341" opacity=".6"/><rect y="330" width="1200" height="190" fill="url(#f)"/><path d="M0 470L180 430 340 470 520 436 720 474 920 440 1200 478V520H0Z" fill="#0c2a36" opacity=".7"/></svg>'},
- {k:'night',n:'Đêm sao',c:'#141d45',svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#080d26"/><stop offset=".6" stop-color="#1b2a63"/><stop offset="1" stop-color="#3a4f93"/></linearGradient><radialGradient id="m" cx=".82" cy=".25" r=".3"><stop offset="0" stop-color="#f6f0cf" stop-opacity=".55"/><stop offset="1" stop-color="#f6f0cf" stop-opacity="0"/></radialGradient></defs><rect width="1200" height="520" fill="url(#g)"/><rect width="1200" height="520" fill="url(#m)"/>'+hbgStars(90)+'<circle cx="984" cy="130" r="34" fill="#f6f0cf" opacity=".92"/><circle cx="998" cy="122" r="30" fill="#1b2a63" opacity=".55"/><path d="M0 470L140 440 280 474 440 446 620 480 820 448 1000 478 1200 452V520H0Z" fill="#070b1f" opacity=".8"/></svg>'}
-];
-const THM={
- palm:{bg:'#d9f1f1',ink:'#1f3a3c',mute:'#5a7476',line:'#d2e7e6',line2:'#e3efee',drape:'#2a8286',tl:'#23777b',dr:'42,130,134',dl:'58,160,164',s1:'#ecf8f7',s2:'#d3ecea',bd:'#c2e1de',dash:'#9fcfcb',chip:'rgba(226,244,243,.55)',acc:'#de5a72',pet:'#f6cfd3',lf:'#a8dcc4',ctr:'#fde7a0',dz:'#fbf0a6'},
- sea:{bg:'#d6ecf6',ink:'#16384a',mute:'#52707f',line:'#c4dfeb',line2:'#dcebf3',drape:'#1f78a3',tl:'#1a6a92',dr:'31,120,163',dl:'62,161,201',s1:'#eaf5fb',s2:'#cfe6f2',bd:'#b8d7e7',dash:'#8fc2da',chip:'rgba(220,238,247,.6)',acc:'#e0735a',pet:'#bfe0ef',lf:'#9fd3dd',ctr:'#fde7a0',dz:'#e6f6fb'},
- dusk:{bg:'#f6e2da',ink:'#43263f',mute:'#7d5a70',line:'#ecd2cc',line2:'#f3e3df',drape:'#a8466f',tl:'#92365e',dr:'168,70,111',dl:'206,112,148',s1:'#fbeef0',s2:'#f3d8dc',bd:'#e8c3c8',dash:'#dba5b3',chip:'rgba(250,229,225,.65)',acc:'#e8873a',pet:'#f7c9b4',lf:'#e6b9c9',ctr:'#ffd88a',dz:'#fde1c2'},
- mist:{bg:'#dbe8ec',ink:'#223d48',mute:'#5a7380',line:'#cadbe1',line2:'#e0eaee',drape:'#3b7a8f',tl:'#2f6a7e',dr:'59,122,143',dl:'94,157,178',s1:'#eef5f7',s2:'#d6e5ea',bd:'#c0d4db',dash:'#9bbcc7',chip:'rgba(228,239,242,.6)',acc:'#d96c7b',pet:'#c9dde4',lf:'#aecfc3',ctr:'#f3e2a4',dz:'#eaf2f4'},
- night:{bg:'#dfe1f3',ink:'#222850',mute:'#5c6290',line:'#cfd2ea',line2:'#e3e5f4',drape:'#4a54b0',tl:'#3d479d',dr:'74,84,176',dl:'112,122,208',s1:'#eef0fb',s2:'#d9ddf3',bd:'#c6cbea',dash:'#a2a9d8',chip:'rgba(228,230,246,.62)',acc:'#e0a63a',pet:'#cfd3f0',lf:'#b3c0e6',ctr:'#ffe08a',dz:'#f1eefc'}
-};
-let HBG_PAT='';
-function applyTheme(k){
-  const t=THM[k]||THM.palm,r=document.documentElement.style,m={bg:'--bg',ink:'--ink',mute:'--mute',line:'--line',line2:'--line2',drape:'--drape',tl:'--tl',dr:'--dr',dl:'--dl',s1:'--s1',s2:'--s2',bd:'--bd',dash:'--dash',chip:'--chip',acc:'--acc'};
-  for(const q in m)r.setProperty(m[q],t[q]);
-  document.documentElement.classList.add('thm-ok');
-  if(!HBG_PAT){const b=getComputedStyle(document.body).backgroundImage;HBG_PAT=b&&b!=='none'?b:''}
-  if(HBG_PAT){let p=HBG_PAT;if(k!=='palm')p=p.split('%23f6cfd3').join(encodeURIComponent(t.pet)).split('%23a8dcc4').join(encodeURIComponent(t.lf)).split('%23fde7a0').join(encodeURIComponent(t.ctr)).split('%23fbe58a').join(encodeURIComponent(t.ctr)).split('%23fbf0a6').join(encodeURIComponent(t.dz));document.body.style.backgroundImage=p}
-  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=t.bg;
-}
-function hbgUrl(o){return o.svg?'url("data:image/svg+xml,'+encodeURIComponent(o.svg)+'")':HBG_DEF}
 const FNT=[{k:'bvp',n:'Be Vietnam Pro',g:'Be+Vietnam+Pro'},{k:'inter',n:'Inter',g:'Inter'},{k:'roboto',n:'Roboto',g:'Roboto'},{k:'nunito',n:'Nunito',g:'Nunito'},{k:'lexend',n:'Lexend',g:'Lexend'},{k:'mont',n:'Montserrat',g:'Montserrat'},{k:'serif',n:'Noto Serif',g:'Noto+Serif'},{k:'sys',n:'Hệ thống',g:''}];
 const fntFam=o=>o.g?'"'+o.n+'",system-ui,sans-serif':'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 function fntLoad(o){if(!o.g||o.k==='bvp'||document.getElementById('fnt-'+o.k))return;const l=document.createElement('link');l.id='fnt-'+o.k;l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+o.g+':wght@400;500;600;700&display=swap';document.head.appendChild(l)}
 let fntCur=null;function applyFont(k){const o=FNT.find(x=>x.k===k)||FNT[0];if(o.k===fntCur)return;fntCur=o.k;fntLoad(o);document.documentElement.style.setProperty('--font',fntFam(o));if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(typeof pmFit==='function')requestAnimationFrame(pmFit)})}
-let hbgCur=null;
-function applyHbg(k){const o=HBG.find(x=>x.k===k)||HBG[0],h=$('header');if(o.k===hbgCur)return;hbgCur=o.k;applyTheme(o.k);if(!h)return;if(!o.svg){h.style.backgroundImage='';h.style.backgroundColor=''}else{h.style.backgroundImage=hbgUrl(o);h.style.backgroundColor=o.c}}
 function metaGet(n){try{return JSON.parse(localStorage.getItem('m_'+n)||'null')}catch{return null}}function metaSave(n,o){if(n==='pmread')o.ts=Date.now();try{localStorage.setItem('m_'+n,JSON.stringify(o))}catch{}if(db){try{db.doc('meta/'+n).set(o).catch(()=>{})}catch(_){}}}async function metaLoad(n){if(db){try{const x=await db.doc('meta/'+n).get();if(x.exists){const d=x.data();try{localStorage.setItem('m_'+n,JSON.stringify(d))}catch{}return d}}catch(_){}}return metaGet(n)}
 async function driveBackup(){
   const b=$('#bkDrive');
@@ -197,13 +168,11 @@ function renderSettings(){
   <label>Lịch trực<input type="text" id="meN" autocomplete="off" placeholder="Vd: N.An, Bs. An" value="${esc(meList().join(', '))}"></label><p class="note acN">Viết đúng như trên lịch. Nhiều cách viết thì ngăn bằng dấu phẩy.</p>
   <label>Lịch khoa và lịch mổ<input type="text" id="meS" autocomplete="off" placeholder="Vd: An" value="${esc(P.meS||(meNames().s==='Tôi'?'':meNames().s))}"></label>
   <label>Ghi chú cho ${AIN} khi quét lịch trực (không bắt buộc)<textarea id="meNote" rows="3" maxlength="600" placeholder="Vd: Lịch tuần chỉ tính hàng Trưởng tua">${esc(P.meNote||'')}</textarea></label></div></div>
-  <div class="fld"><span>Theme</span><div class="hbgL" role="radiogroup" aria-label="Theme đầu trang">${HBG.map(b=>`<button type="button" role="radio" class="hbgB${(P.hbg||'palm')===b.k?' on':''}" data-hbg="${b.k}" aria-checked="${(P.hbg||'palm')===b.k}" aria-label="${b.n}"><i></i><span>${b.n}</span></button>`).join('')}</div></div>
   <div class="fld"><span>Font chữ</span><div class="fntD">${(o=>`<button type="button" class="fntT" id="fntT" aria-haspopup="listbox" aria-expanded="false" style='font-family:${fntFam(o)}'><b aria-hidden="true">Aa</b><span>${o.n}</span><u aria-hidden="true"></u></button>`)(FNT.find(x=>x.k===(P.font||'bvp'))||FNT[0])}<div class="fntL" id="fntL" role="listbox" aria-label="Font chữ" hidden>${FNT.map(o=>`<button type="button" role="option" class="fntB${(P.font||'bvp')===o.k?' on':''}" data-fnt="${o.k}" aria-selected="${(P.font||'bvp')===o.k}" style='font-family:${fntFam(o)}'><b aria-hidden="true">Aa</b><span>${o.n}</span></button>`).join('')}</div></div></div>
   <div class="fld" id="fxSet"><span>Đội bóng yêu thích</span><div class="ftSel" id="ftSel"></div><div id="ftPick" hidden><div class="ftLg" role="tablist" aria-label="Giải đấu">${FT_LG.map(L=>`<button type="button" role="tab" data-ftlg="${L.k}" aria-selected="false">${L.n}</button>`).join('')}</div><div class="ftG" id="ftG"></div></div><button type="button" class="fntT" id="ftGdT" aria-expanded="false"><span>Hướng dẫn thêm lịch từ FotMob</span><u aria-hidden="true"></u></button><div class="ftGd" id="ftGd" hidden>${fxGuideHtml()}</div></div>
   <div class="fld"><button type="button" class="fntT" id="bkT" aria-haspopup="true" aria-expanded="false"><span>Sao lưu &amp; khôi phục</span><u aria-hidden="true"></u></button><div class="stM" id="bkM" hidden><button type="button" class="btn sm" id="bkDrive">Sao lưu lên Google Drive</button><label class="btn sm" style="display:inline-flex;align-items:center">Khôi phục từ file sao lưu<input type="file" id="bkFile" accept=".json,application/json" hidden></label><button type="button" class="btn sm" id="stSync">Đồng bộ Google Calendar</button></div></div>
   <div class="btns" style="justify-content:flex-end"><button class="btn pri">Xong</button></div></form>`;
   const f=$('#stf');
-  for(const b of $$('.hbgB')){const o=HBG.find(x=>x.k===b.dataset.hbg);b.firstChild.style.backgroundImage=hbgUrl(o);b.onclick=()=>{const p=prefs();p.hbg=o.k;setPrefs(p);for(const x of $$('.hbgB')){const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',String(on))}header()}}
   acLoad(false);
   {const d=$('#acDel');if(d)d.onclick=()=>twice(d,'Bấm lần nữa để xoá vĩnh viễn',async()=>{try{const r=await fetch('/api/account',{method:'DELETE',headers:{'x-app':'1'}});if(!r.ok)throw 0;try{localStorage.clear()}catch{}location.reload()}catch{toast('Không xoá được, thử lại sau.');d.dataset.c='';d.textContent='Xoá tài khoản & dữ liệu'}})}
   {const o=$('#acOut');if(o)o.onclick=async()=>{try{await fetch('/auth/logout',{method:'POST',headers:{'x-app':'1'}})}catch{}location.reload()}}
@@ -251,22 +220,21 @@ function header(){
   const h=now.getHours();
   const P=prefs(),nm=P.name??'bác sĩ';
   $('#greet').textContent=(h<11?'Chào buổi sáng':h<14?'Chào buổi trưa':h<18?'Chào buổi chiều':'Chào buổi tối')+(nm?', '+nm:'');
-  if(P.hbg||hbgCur===null)applyHbg(P.hbg);if(P.font||fntCur===null)applyFont(P.font);
+  if(P.font||fntCur===null)applyFont(P.font);
   $('#hbDot').hidden=!notifs().length;
   if(!$('#ntfPop').hidden)renderNotifs();
   const open=S.tasks.filter(t=>t.status!=='done');
   const late=open.filter(t=>t.due&&t.due<TODAY).length;
   /* 7 ngày tới: ngày trực (Google + lịch khoa), buổi phòng khám, ca mổ của bác từ hôm nay */
-  let truc=0,pk=0;
+  let truc=0,pk=0,mo=0;
   for(let i=0;i<7;i++){const d=addD(pYmd(TODAY),i),ds=ymd(d),f=(khOn(d)||{f:[]}).f;
     if(f.includes('truc_khoa')||f.includes('truc_ngoai')||S.events.some(e=>e.date===ds&&/trực/i.test(e.title||'')))truc++;
-    pk+=f.filter(k=>k==='pk_sang'||k==='pk_chieu').length}
-  const mo=(L=>L.length?moMine(ymd(L[0].d)):0)(moList());
+    pk+=f.filter(k=>k==='pk_sang'||k==='pk_chieu').length;mo+=moMine(ds)}
   const IC={d:'<path d="M6 3v6a5 5 0 0 0 10 0V3"/><path d="M11 14v2a4 4 0 0 0 8 0v-3"/><circle cx="19" cy="11" r="2"/>',e:'<path d="M14 4l6 6-9.5 9.5a2 2 0 0 1-2.8 0L4.5 16.3a2 2 0 0 1 0-2.8z"/><path d="M4 20l3-3"/>',a:'<path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="3"/>',b:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3L2 6M19 3l3 3"/>',c:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M12 13v5M9.5 15.5h5"/>'};
   const JL={a:'xem trong Việc cần làm',b:'xem trong Việc cần làm',c:'xem lịch tháng',d:'xem Lịch khoa',e:'xem Lịch mổ'};
   const tile=(k,n,l,al)=>`<button type="button" data-jump="${k}" aria-label="${n} ${al}, ${JL[k]}" class="st ${k}${n?'':' zero'}"><i class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg></i><b>${n}</b><span>${l}</span></button>`;
   $('#stats').innerHTML=`<div class="stG"><p class="stL">Việc</p><div class="stR">${tile('a',open.length,'việc mở','việc đang mở')+tile('b',late,'quá hạn','việc quá hạn')}</div></div>`
-    +`<div class="stG g3"><p class="stL">7 ngày tới</p><div class="stR">${tile('c',truc,'ca trực','ngày trực trong 7 ngày tới')+tile('d',pk,'phòng khám','buổi phòng khám trong 7 ngày tới')+tile('e',mo,'ca mổ','ca mổ chương trình trong lịch mổ mới nhất')}</div></div>`;
+    +`<div class="stG g3"><p class="stL">7 ngày tới</p><div class="stR">${tile('c',truc,'ca trực','ngày trực trong 7 ngày tới')+tile('d',pk,'phòng khám','buổi phòng khám trong 7 ngày tới')+tile('e',mo,'ca mổ','ca mổ chương trình trong 7 ngày tới')}</div></div>`;
 }
 function mcOpen(c){const d=pYmd(c.dataset.d);calSet('day',Math.round((d-pYmd(TODAY))/864e5));const p=$('#calPanel');if(p&&p.getBoundingClientRect().top<0)p.scrollIntoView({behavior:'smooth',block:'start'})}
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('#tdEvents .mc[data-d]');if(c)mcOpen(c)});
@@ -1249,7 +1217,7 @@ async function glLoad(force){
 let wkOff=0;
 const wkStart=()=>addD(pYmd(TODAY),-((now.getDay()+6)%7)+7*wkOff);
 let calMode='month';
-const CALU={day:['Hôm trước','Hôm sau','Hôm nay'],week:['Tuần trước','Tuần sau','Tuần này'],month:['Tháng trước','Tháng sau','Tháng này'],dept:['Tuần trước','Tuần sau','Tuần này'],or:['Tuần trước','Tuần sau','Tuần này']};
+const CALU={day:['Hôm trước','Hôm sau','Hôm nay'],week:['Tuần trước','Tuần sau','Tuần này'],month:['Tháng trước','Tháng sau','Tháng này'],dept:['Tuần trước','Tuần sau','Tuần này'],or:['Hôm trước','Hôm sau','Hôm nay']};
 function calRange(){const t=pYmd(TODAY);
   if(calMode==='day'){const a=addD(t,wkOff);return [a,addD(a,1)]}
   if(calMode==='month'){const a=new Date(t.getFullYear(),t.getMonth()+wkOff,1);return [a,new Date(a.getFullYear(),a.getMonth()+1,1)]}
@@ -1353,9 +1321,7 @@ function taskForm(t){
   const dl=$('#tDel');if(dl)dl.onclick=()=>twice(dl,'Bấm lần nữa để xoá',()=>{closeModal();del('tasks',t.id)});
 }
 
-const DONE_KEEP=14,purged=new Set();
-function dropDone(t){if(t.rem){remMark(t.rem)}purged.add(t.id);del('tasks',t.id)}
-function purgeDone(){const lim=Date.now()-DONE_KEEP*864e5;for(const t of [...S.tasks])if(t.status==='done'&&t.doneAt&&t.doneAt<lim&&!purged.has(t.id))dropDone(t)}
+function dropDone(t){if(t.rem)remMark(t.rem);del('tasks',t.id)}
 function doneList(){
   const L=S.tasks.filter(t=>t.status==='done').sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   openModal(`<h3>Đã xong</h3>${L.length?L.map(t=>{const d=t.doneAt?new Date(t.doneAt):null;return `<div class="tk"><div class="tkb" style="padding-left:6px"><button class="tkt" data-dedit="${esc(t.id)}" style="color:var(--mute)">${esc(t.title)}</button><div class="tkm">${d?`<span class="tkc">Xong ${esc(dayLbl(ymd(d)))}</span>`:''}${t.proj?`<span class="tkc">${esc(t.proj)}</span>`:''}</div></div><button class="btn sm tkro" data-reopen="${esc(t.id)}">Mở lại</button></div>`}).join(''):'<p class="empty tke">Chưa có việc nào đã xong.</p>'}<div class="btns" style="justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><span class="note" id="dnCnt" style="margin:0">${L.length} việc đã xong</span><span class="btns">${L.length?'<button class="btn danger icb" id="dnClr" style="width:44px" aria-label="Xoá hết" title="Xoá hết">'+ICO.trash+'</button>':''}<button class="btn" data-close>Đóng</button></span></div>`);
@@ -1452,7 +1418,7 @@ ${body}`,{cache:false,onText:({text})=>{out.textContent=text}});
 /* ---------- calendar ---------- */
 function renderCal(){
   const ev=S.events.filter(e=>e.date>=ymd(addD(now,-1))).sort(evCmp);
-  $('#calList').innerHTML=ev.length?ev.map(e=>evRow(e,true)).join(''):'<p class="empty">Chưa có lịch. Dùng nút nhanh “+ Trực ĐK / Trực TT” rồi chọn ngày.</p>';
+  $('#calList').innerHTML=ev.length?ev.map(e=>evRow(e,true)).join(''):'<p class="empty">Chưa có lịch. Điền tên lịch và ngày ở ô phía trên, hoặc bấm nút hình ảnh để tải lịch từ ảnh.</p>';
 }
 
 /* xoá sự kiện: sự kiện lấy từ Google thì xoá trên Google Calendar rồi mới xoá trong app */
@@ -1573,9 +1539,9 @@ function schedFor(m,a,b){
 function renderSched(){
   const ts=x=>{const d=new Date(x.at||0);return '· cập nhật '+dayLbl(ymd(d))+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
   const K=khList(),M=moList();
-  if($('#khView')){$('#khView').innerHTML=K.length?khoaHtml(K[0].o.data)+K.slice(1).map(x=>`<details style="margin-top:12px;font-size:14px"><summary style="cursor:pointer;color:var(--tl);font-weight:600;min-height:32px">Tuần ${esc(x.o.data.tu||'')} – ${esc(x.o.data.den||'')}</summary><div style="margin-top:8px">${khoaHtml(x.o.data)}</div></details>`).join(''):'<p class="empty">Chưa có. Bấm “Tải ảnh lịch” và chọn ảnh LỊCH TRỰC BÁC SĨ.</p>';
+  if($('#khView')){$('#khView').innerHTML=K.length?khoaHtml(K[0].o.data)+K.slice(1).map(x=>`<details style="margin-top:12px;font-size:14px"><summary style="cursor:pointer;color:var(--tl);font-weight:600;min-height:32px">Tuần ${esc(x.o.data.tu||'')} – ${esc(x.o.data.den||'')}</summary><div style="margin-top:8px">${khoaHtml(x.o.data)}</div></details>`).join(''):'<p class="empty">Chưa có. Bấm nút hình ảnh cạnh ô thêm lịch rồi chọn ảnh LỊCH TRỰC BÁC SĨ.</p>';
     $('#khAt').textContent=K.length?((K[0].o.data.tu?K[0].o.data.tu+' – '+(K[0].o.data.den||'')+' ':'')+ts(K[0].o)+' · lưu '+K.length+'/'+KH_KEEP+' tuần'):''}
-  if($('#moView')){$('#moView').innerHTML=M.length?moHtml(M[0].o.data,false)+M.slice(1).map(x=>`<details style="margin-top:12px;font-size:14px"><summary style="cursor:pointer;color:var(--tl);font-weight:600;min-height:32px">${esc(x.o.data.ngay||ymd(x.d))} · ${(x.o.data.cas||[]).length} ca</summary><div style="margin-top:8px">${moHtml(x.o.data,false,false)}</div></details>`).join(''):'<p class="empty">Chưa có. Bấm “Tải ảnh lịch” và chọn ảnh LỊCH MỔ.</p>';
+  if($('#moView')){$('#moView').innerHTML=M.length?moHtml(M[0].o.data,false)+M.slice(1).map(x=>`<details style="margin-top:12px;font-size:14px"><summary style="cursor:pointer;color:var(--tl);font-weight:600;min-height:32px">${esc(x.o.data.ngay||ymd(x.d))} · ${(x.o.data.cas||[]).length} ca</summary><div style="margin-top:8px">${moHtml(x.o.data,false,false)}</div></details>`).join(''):'<p class="empty">Chưa có. Bấm nút hình ảnh cạnh ô thêm lịch rồi chọn ảnh LỊCH MỔ.</p>';
     $('#moAt').textContent=M.length?ts(M[0].o)+' · lưu '+M.length+'/'+MO_KEEP+' ngày':''}
   if(calMode==='dept'||calMode==='or')renderToday();
   header();
@@ -2336,7 +2302,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden
 let rq=0;
 function render(){if(!rq)rq=requestAnimationFrame(()=>{rq=0;renderNow()})}
 function renderNow(){
-  purgeDone();
   if(!$('#gsOut').hidden)gsRender();
   header();renderToday();renderDocs();renderCal();renderOffice();renderSup();renderSop();renderRs();syncInfo();
   const w=$('#dbwarn');

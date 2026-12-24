@@ -1,5 +1,5 @@
 import process from 'node:process';
-/* MySerectary 2.0 — máy chủ trên Cloudflare Workers + D1.
+/* My Serectary — máy chủ trên Cloudflare Workers + D1.
    Tệp tĩnh (public/) do Workers Static Assets phục vụ; Worker chỉ xử lý /auth/*, /api/* và /healthz. */
 import { init, upsertUser, getUser, listDocs, listCols, getDoc, setDoc, delDoc, bumpUsage, deleteUser } from './db.js';
 import { signSession, readSession, encrypt, parseCookies, rand } from './security.js';

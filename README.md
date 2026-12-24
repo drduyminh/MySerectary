@@ -1,6 +1,6 @@
-# MySerectary 2.0 — bản chạy trên Cloudflare
+# My Serectary — bản chạy trên Cloudflare
 
-Giao diện văn phòng isometric 9 nhân viên của artifact "MySerectary 2.0", chạy trên cùng kiểu máy chủ với web app Trợ lý cá nhân. Dữ liệu nằm trong CSDL D1 riêng, không chung với Trợ lý cá nhân.
+Giao diện văn phòng 3D 9 nhân viên của artifact "My Serectary", chạy trên cùng kiểu máy chủ với web app Trợ lý cá nhân. Dữ liệu nằm trong CSDL D1 riêng, không chung với Trợ lý cá nhân.
 
 Web app cài được lên điện thoại (iOS, Android) như một app thường. Mỗi người đăng nhập bằng Google và có bộ dữ liệu riêng: công việc, tài liệu, lịch, thư viện NCKH. App đồng bộ Google Calendar và Drive, tra PubMed, có trợ lý AI (Gemini) và đọc được ảnh lịch trực, lịch mổ.
 
@@ -19,12 +19,14 @@ Bác đã có ứng dụng Google (OAuth) và khoá Gemini từ web app Trợ l�
 
 ### 1. Đưa app lên Cloudflare
 1. Vào **dash.cloudflare.com → Workers & Pages → Create → Import a repository**, chọn repo `myserectary`.
-2. Giữ nguyên cấu hình mặc định (Deploy command: `npx wrangler deploy`) rồi bấm **Deploy**. Tên Worker lấy từ `wrangler.jsonc` là `myserectary`, nên địa chỉ là **https://myserectary.drduyminh.workers.dev**.
-3. Cơ sở dữ liệu D1 `myserectary` được tạo ở lần deploy đầu. Sau đó vào **Storage & Databases → D1 → myserectary**, chép *Database ID*, rồi thêm `"database_id": "<ID>"` vào dòng `d1_databases` trong `wrangler.jsonc` và commit (hoặc nhắn Claude làm). Nếu build báo lỗi D1 thì tự tạo database tên `myserectary` rồi làm như trên.
+2. Giữ nguyên cấu hình mặc định (Deploy command: `npx wrangler deploy`) rồi bấm **Deploy**. Tên Worker lấy từ `wrangler.jsonc` là `myserectary`, nên địa chỉ là **https://myserectary.drduyminh.workers.dev**. Tên miền chính đang dùng là **https://myserectary.duyminh.io.vn**.
+3. Cơ sở dữ liệu D1 `myserectary` đã tạo và đã ghi `database_id` trong `wrangler.jsonc`, không phải làm gì thêm.
 
 ### 2. Thêm địa chỉ mới vào ứng dụng Google
 Vào **console.cloud.google.com → Google Auth Platform → Clients**, mở client đang dùng cho Trợ lý cá nhân, thêm vào *Authorized redirect URIs*:
+`https://myserectary.duyminh.io.vn/auth/callback`
 `https://myserectary.drduyminh.workers.dev/auth/callback`
+Thiếu địa chỉ nào thì đăng nhập ở địa chỉ đó báo lỗi `redirect_uri_mismatch`.
 
 ### 3. Đặt biến và khoá trong Cloudflare
 Vào Worker `myserectary` → **Settings → Variables and Secrets → Add**:
@@ -42,7 +44,7 @@ Vào Worker `myserectary` → **Settings → Variables and Secrets → Add**:
 Repo này công khai, nên email và khoá chỉ đặt ở Cloudflare, không ghi vào mã. Đừng đổi `SESSION_SECRET` sau khi đã dùng.
 
 ### 4. Mở app và cài lên điện thoại
-Mở https://myserectary.drduyminh.workers.dev, đăng nhập Google, rồi cài lên màn hình chính:
+Mở https://myserectary.duyminh.io.vn, đăng nhập Google, rồi cài lên màn hình chính:
 - **iPhone (Safari):** nút *Chia sẻ* → *Thêm vào MH chính*.
 - **Android (Chrome):** menu ⋮ → *Cài đặt ứng dụng*.
 
@@ -67,7 +69,7 @@ Thêm email vào `ALLOWED_EMAILS` trong Cloudflare, và vào *Test users* của 
 
 ```bash
 npm install
-npm test          # 23 bài kiểm tra: chạy Worker + D1 thật bằng wrangler dev, dịch vụ Google/Gemini/PubMed là giả
+npm test          # chạy Worker + D1 thật bằng wrangler dev, dịch vụ Google/Gemini/PubMed là giả
 node test/dev.js  # mở http://127.0.0.1:8787, đăng nhập giả để thử giao diện
 ```
 
@@ -76,7 +78,7 @@ Cần Node 22.13 trở lên.
 ## Dữ liệu người bệnh — cần lưu ý
 
 - Không nhập họ tên, mã bệnh án hoặc ảnh có thông tin định danh người bệnh vào trợ lý AI hay thư viện nếu chưa có quy định cho phép của bệnh viện.
-- Lịch mổ và ảnh lịch trực có thể chứa tên người bệnh. Nội dung đó được gửi tới Google (Gemini API) để đọc; xem lưu ý về gói miễn phí ở bước 1.
+- Lịch mổ và ảnh lịch trực có thể chứa tên người bệnh. Nội dung đó được gửi tới Google (Gemini API) để đọc; xem phần Gemini API ở mục Chi phí.
 - Dữ liệu nằm trên hạ tầng của Cloudflare, ngoài Việt Nam. Với dữ liệu cá nhân, tham khảo Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân.
 - Mỗi người có thể tự xoá tài khoản và toàn bộ dữ liệu ở **Cài đặt → Tài khoản → Xoá tài khoản & dữ liệu**. Thao tác này đồng thời thu hồi quyền Google.
 

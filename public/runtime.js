@@ -35,7 +35,7 @@
     document.body.innerHTML = `
       <div id="lgBox" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#eef2fb;font-family:'Be Vietnam Pro',system-ui,sans-serif">
         <div style="max-width:360px;width:100%;background:#fff;border-radius:22px;padding:28px 22px;text-align:center;box-shadow:0 8px 30px rgba(30,40,90,.12)">
-          <h1 style="font-size:22px;margin:0 0 6px;color:#1d2650">MySerectary 2.0</h1>
+          <h1 style="font-size:22px;margin:0 0 6px;color:#1d2650">My Serectary</h1>
           <p style="margin:0 0 20px;color:#5b6486;font-size:14px;line-height:1.5">Việc cần làm, lịch trực, lịch mổ và tài liệu — dữ liệu riêng của từng người.</p>
           ${msg ? `<p style="margin:0 0 14px;color:#b3261e;font-size:13px">${msg}</p>` : ''}
           <a href="/auth/google" style="display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 14px;border:1px solid #d5daea;border-radius:12px;color:#1d2650;text-decoration:none;font-weight:600;font-size:15px">
@@ -252,7 +252,7 @@
       return; // đã hiện màn hình đăng nhập nếu chưa đăng nhập
     }
     window.__ME = me;
-    // Đồng bộ cài đặt (theme, font…) từ máy chủ TRƯỚC khi nạp app.js, để không bị về theme mặc định
+    // Đồng bộ cài đặt (font, tên trên lịch…) từ máy chủ TRƯỚC khi nạp app.js
     try {
       const px = await api('GET', '/api/db/doc?path=meta/prefs');
       const d = px && px.exists ? px.data : null;
@@ -260,8 +260,6 @@
         let cur = {}; try { cur = JSON.parse(localStorage.getItem('prefs') || '{}'); } catch {}
         const m = { ...cur, ...d };
         try { localStorage.setItem('prefs', JSON.stringify(m)); } catch {}
-        if (m.hbg && m.hbg !== 'palm') document.documentElement.setAttribute('data-hbg', m.hbg);
-        else document.documentElement.removeAttribute('data-hbg');
       }
     } catch { /* không có cài đặt trên máy chủ thì dùng mặc định */ }
     // Nạp app.js rồi lần lượt các script đi sau, đúng thứ tự như trong artifact

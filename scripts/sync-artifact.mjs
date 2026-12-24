@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Đồng bộ giao diện từ artifact "MySerectary 2.0" sang public/.
+// Đồng bộ giao diện từ artifact "My Serectary" sang public/.
 // Cách dùng: node scripts/sync-artifact.mjs <thư mục chứa các file của artifact> [phiên bản artifact]
 //
 // Nguyên tắc: artifact là nguồn duy nhất. app.js, app.css, ảnh… được chép NGUYÊN VẸN.
@@ -66,13 +66,13 @@ html = html
   .replace('<meta name="viewport" content="width=device-width,initial-scale=1">', [
     '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">',
     '<link rel="manifest" href="/manifest.webmanifest">',
-    '<meta name="theme-color" content="#2a8286">',
+    '<meta name="theme-color" content="#d9f1f1">',
     '<link rel="icon" type="image/png" href="/favicon.png">',
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
     '<meta name="mobile-web-app-capable" content="yes">',
     '<meta name="apple-mobile-web-app-capable" content="yes">',
     '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">',
-    '<meta name="apple-mobile-web-app-title" content="MySerectary">',
+    '<meta name="apple-mobile-web-app-title" content="My Serectary">',
   ].join('\n'))
   .replace('<link rel="stylesheet" href="app.css">', '<link rel="stylesheet" href="app.css">\n<link rel="stylesheet" href="pwa.css">')
   .replace(/Claude/g, 'Gemini');

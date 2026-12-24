@@ -1,18 +1,17 @@
 # Quy trình cập nhật (đọc trước khi sửa gì trong repo này)
 
-**Artifact "MySerectary 2.0" là nguồn duy nhất của giao diện.**
+**Artifact "My Serectary" là nguồn duy nhất của giao diện.**
 - Slug: `8f7b84cd-bd7f-4827-b4a3-93c26fc587a4`
 - Địa chỉ: https://claude.ai/artifact/JidnHcpUGq8Fj4Znc9JXEs
 
 **Từ 22/12/2026 mọi lần đẩy code My Serectary đều vào repo này** (Worker `myserectary`, https://myserectary.duyminh.io.vn). Repo `Tro-ly-ca-nhan` giữ nguyên bản Trợ lý cá nhân cũ, không đồng bộ My Serectary vào đó.
 
-Chỉ đẩy và deploy khi người dùng đã duyệt bản artifact (bảo "được").
-
-Repo này dựng theo repo riêng tư `drduyminh/Tro-ly-ca-nhan` (cùng máy chủ, khác giao diện). Repo này **công khai**: không ghi email, khoá hay dữ liệu cá nhân vào mã.
+Repo này dựng theo repo riêng tư `drduyminh/Tro-ly-ca-nhan` (cùng máy chủ, khác giao diện). Repo này **công khai**: không ghi email, khoá hay dữ liệu cá nhân vào mã. Ngoại lệ duy nhất: thẻ liên hệ (`#foot`) mà người dùng tự đặt trong `index.html`.
 
 Mọi thay đổi giao diện đều sửa trong artifact, không sửa ở đây. Các file `public/app.js`, `public/app.css`, `public/sport.js`, `public/bantin.js`, `public/office*.js`, `public/office*.css`, `public/three-0.160.0.min.js`, `public/index.html`, `public/avatar.jpg` và `public/staff/` chỉ là bản chép từ artifact.
 
 ## Khi người dùng bảo "đẩy code lên GitHub / Cloudflare"
+0. Chỉ làm khi người dùng đã xem và duyệt bản artifact (bảo "được"). Mọi lần đẩy lên `main` đều tự deploy ngay. Chưa duyệt thì dừng ở artifact.
 1. Đọc artifact: `get_artifact` lấy version, `list_files` lấy danh sách file. Sau đó `read_file` với `paths` để tải mọi file (`app.js`, `app.css`, `index.html`, `avatar.jpg`…) vào một thư mục mới rỗng, đúng tên file.
 2. Chạy `node scripts/sync-artifact.mjs <thư mục đó> <version>`. Script làm các việc sau:
    - chép nguyên vẹn mọi file trừ `index.html`, kể cả thư mục con (`staff/`);
