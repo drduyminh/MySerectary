@@ -7,15 +7,16 @@ const VIEWS=['today','cal','assist','nckh','sup','sop','tools','office','docs'];
 const PAGES={sport:{n:'Thể thao',r:'Sân bóng đá · Lịch thi đấu',c:'#e0673a',room:'tt'}};
 const isView=v=>VIEWS.includes(v)||!!PAGES[v];
 
-/* hai phòng */
+/* ba phòng */
 const ROOMS={
-  cm:{n:'Phòng chuyên môn',d:'Lịch trực · nghiên cứu · quy trình · công cụ lâm sàng · trợ lý AI',c:'#2f7de0'},
+  cm:{n:'Phòng chuyên môn',d:'Lịch trực · nghiên cứu · công cụ lâm sàng · trợ lý AI',c:'#2f7de0'},
+  co:{n:'Phòng mổ',d:'Lịch mổ · quy trình kỹ thuật',c:'#1f9a86'},
   cn:{n:'Phòng chức năng',d:'Điều phối · hành chính · vật tư · tài liệu',c:'#2fb36b'}
 };
 /* nhân viên mỗi bàn: hx = tâm khuôn mặt theo chiều ngang của ảnh chân dung */
 const STAFF={
   nckh:{room:'cm',n:'BS Đỉnh',r:'Nghiên cứu khoa học',c:'#4a6fd1',hx:0.52},
-  sop:{room:'cm',n:'BS Sang',r:'Quy trình kỹ thuật',c:'#2f9aa0',hx:0.444},
+  sop:{room:'co',n:'BS Sang',r:'Quy trình kỹ thuật',c:'#2f9aa0',hx:0.444},
   tools:{room:'cm',n:'BS Cường',r:'Công cụ tính lâm sàng',c:'#7a5cc4',hx:0.512},
   cal:{room:'cm',n:'Chị Phượng',r:'Lịch · lịch trực · lịch mổ',c:'#e0705a',hx:0.422},
   assist:{room:'cm',n:'Cp Phàm',r:'Trợ lý AI · lên kế hoạch',c:'#c96442',hx:0.412},

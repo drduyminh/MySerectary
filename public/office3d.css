@@ -73,3 +73,11 @@ body.iso-3d #iso3d[data-tod=dusk]~.isoTop h1 small,body.iso-3d #iso3d[data-tod=d
 /* bốn nút góc nhìn (thêm Thể thao) trên màn hẹp */
 @media (max-width:480px){.i3rooms{gap:2px;padding:3px}.i3rooms button{padding:0 9px;font-size:13.5px;min-height:38px}}
 @media (max-width:370px){.i3rooms button{padding:0 7px;font-size:12.5px}}
+
+/* năm góc nhìn (thêm Phòng mổ): màn hẹp thì nút Toàn cảnh thu về biểu tượng */
+.i3rooms button svg{display:none;width:20px;height:20px}
+@media (max-width:600px){.i3rooms button .lg{display:none}.i3rooms button svg{display:block}.i3rooms button{padding:0 9px;font-size:13.5px}.i3rooms button[data-i3v=all]{padding:0 10px}}
+@media (max-width:370px){.i3rooms button{padding:0 6px;font-size:12.5px}.i3rooms button[data-i3v=all]{padding:0 7px}}
+/* sao đêm */
+#iso3d[data-tod=night] .i3sky::after{content:"";position:absolute;inset:0 0 55% 0;background:radial-gradient(circle,#fff 1px,transparent 1.8px) 0 0/97px 71px,radial-gradient(circle,#cfe0ff 1px,transparent 1.6px) 38px 22px/131px 103px,radial-gradient(circle,#fff6d0 1.4px,transparent 2.4px) 71px 47px/223px 157px;opacity:.75}
+#iso3d[data-tod=night]::after{background:linear-gradient(rgba(20,31,75,.7),rgba(20,31,75,.45) 45%,rgba(20,31,75,0))}

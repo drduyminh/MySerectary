@@ -12,7 +12,7 @@ const ic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
    Tên, vai trò, màu lấy từ danh sách nhân viên của office.js nên đổi một nơi là đủ. */
 const PEOPLE={
   nckh:  {room:'cm',at:[1.35,3.7,1.15],skin:'#f3c6a0',hair:'#23202a',hs:'swoop',top:'coat',under:'#6aa5e6',tie:'#2d3a6b',legs:'#33406b',shoe:'#6e4128',glass:['#1d2436','sq'],steth:1,pose:'clip',clip:'#8a5a38'},
-  sop:   {room:'cm',at:[2.75,1.15,-.15],skin:'#f1c19a',hair:'#231c1a',hs:'cap',top:'scrub',c:'#14877f',trim:'#0f6c66',legs:'#14877f',shoe:'#eef2f5',mask:1,glove:'#aee3ee',pose:'point'},
+  sop:   {room:'co',at:[4.2,.92,-.12],skin:'#f1c19a',hair:'#231c1a',hs:'cap',top:'scrub',c:'#14877f',trim:'#0f6c66',legs:'#14877f',shoe:'#eef2f5',mask:1,glove:'#aee3ee',pose:'operate'},
   tools: {room:'cm',at:[5.35,1.65,3.0],skin:'#f0bf98',hair:'#3a2823',hs:'curly',top:'coat',under:'#2f72e8',vneck:1,legs:'#2f72e8',shoe:'#f1f4f7',steth:1,pose:'folder',clip:'#2b5fc4'},
   cal:   {room:'cm',at:[1.85,6.6,0],sit:1,f:1,skin:'#f6cdae',hair:'#241f29',hs:'bun',top:'tunic',c:'#7b3580',trim:'#f0a6d8',legs:'#7b3580',shoe:'#f1f1f4',ear:'#f2bd34',pose:'type'},
   assist:{room:'cm',at:[5.4,7.1,3.1416],sit:1,fat:1,skin:'#f4cba8',hair:'#231f22',hs:'short',top:'coat',under:'#8fb8ea',tie:'#c5283d',legs:'#333d66',shoe:'#6e4128',glass:['#8a4a24','round'],steth:1,pose:'type'},
@@ -26,7 +26,7 @@ const info=k=>{const c=OFF.querySelector(`.isoCard[data-iso="${k}"]`),sv=documen
 
 /* ---------- khung giao diện ---------- */
 const box=$(`<div id="iso3d" hidden><div class="i3sky"></div><canvas id="iso3dCv" tabindex="0" role="application" aria-label="Văn phòng 3D. Kéo để xoay, chụm hoặc lăn chuột để phóng to, phím mũi tên để xoay, phím cộng trừ để zoom."></canvas><div class="i3tags" id="i3tags"></div>
- <div class="i3rooms" role="group" aria-label="Chọn góc nhìn"><button type="button" data-i3v="all" style="--rc:#e0873a">Toàn cảnh</button><button type="button" data-i3v="cm" style="--rc:#2f7de0">Chuyên môn</button><button type="button" data-i3v="cn" style="--rc:#2fa36b">Chức năng</button><button type="button" data-i3v="tt" style="--rc:#e0673a">Thể thao</button></div>
+ <div class="i3rooms" role="group" aria-label="Chọn góc nhìn"><button type="button" data-i3v="all" style="--rc:#e0873a" aria-label="Toàn cảnh"><span class="lg">Toàn cảnh</span>${ic('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>')}</button><button type="button" data-i3v="cm" style="--rc:#2f7de0">Chuyên môn</button><button type="button" data-i3v="cn" style="--rc:#2fa36b">Chức năng</button><button type="button" data-i3v="mo" style="--rc:#1f9a86">Phòng mổ</button><button type="button" data-i3v="tt" style="--rc:#e0673a">Thể thao</button></div>
  <div class="i3ctl" role="group" aria-label="Điều khiển máy quay"><button type="button" id="i3in" aria-label="Phóng to" title="Phóng to">${ic('<path d="M12 5v14M5 12h14"/>')}</button><button type="button" id="i3out" aria-label="Thu nhỏ" title="Thu nhỏ">${ic('<path d="M5 12h14"/>')}</button><button type="button" id="i3spin" aria-label="Tự xoay 360 độ" title="Tự xoay 360°" aria-pressed="false">${ic('<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v4.5h-4.5"/>')}</button><button type="button" id="i3sun" aria-label="Đổi ánh sáng ngày, hoàng hôn, đêm" title="Đổi ánh sáng">${ic('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.2 5.2l1.8 1.8M17 17l1.8 1.8M5.2 18.8 7 17M17 7l1.8-1.8"/>')}</button><button type="button" id="i3home" aria-label="Về góc nhìn ban đầu" title="Về góc ban đầu">${ic('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>')}</button></div></div>`);
 /* vòng 12 nan mờ dần, quay từng nấc trong lúc chờ cảnh 3D (phỏng theo Tick Wheel của Fragma UI) */
 const wheel=Array.from({length:12},(_,k)=>`<i style="opacity:${((k+1)/12).toFixed(3)};transform:rotate(${30*k}deg) translateY(-3em)"></i>`).join('');
@@ -41,7 +41,7 @@ function fail(t){BODY.classList.remove('iso-3d');box.hidden=true;say(t,true)}
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.appendChild(s)});
 async function open3d(){
   if(W3)return;say('Đang mở cảnh 3D…');
-  try{loading=loading||(async()=>{if(!window.THREE)await script('three-0.160.0.min.js');if(!window.__i3World)await script('office3d-world.js');if(document.fonts&&document.fonts.load)await Promise.race([Promise.all([document.fonts.load('800 40px "Baloo 2"','Phòng chuyên môn'),document.fonts.load('700 40px "Baloo 2"','nhân viên')]).catch(()=>{}),new Promise(r=>setTimeout(r,1800))])})();
+  try{loading=loading||(async()=>{if(!window.THREE)await script('three-0.160.0.min.js');if(!window.__i3Shade)await script('office3d-hq.js');if(!window.__i3World)await script('office3d-world.js');if(document.fonts&&document.fonts.load)await Promise.race([Promise.all([document.fonts.load('800 40px "Baloo 2"','Phòng chuyên môn'),document.fonts.load('700 40px "Baloo 2"','nhân viên')]).catch(()=>{}),new Promise(r=>setTimeout(r,1800))])})();
     await loading;await new Promise(r=>setTimeout(r,30));
     box.hidden=false;BODY.classList.add('iso-3d');W3=build(window.THREE);W3.resume();say('')}
   catch(e){console.error('3D:',e);loading=null;W3=null;fail('Máy này chưa mở được cảnh 3D. Bác chọn nhân viên trong danh sách bên dưới.')}
@@ -50,19 +50,19 @@ async function open3d(){
 /* ====================================================================== */
 function build(T){
 const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'});
-R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.setClearColor(0,0);
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.toneMapping=T.NoToneMapping;R.info.autoReset=false;R.shadowMap.autoUpdate=false;R.setClearColor(0,0);
 const K=window.__i3World(T),{U,MAT,Batch,bx,raw,ball,limb,rbox,cyl,cap,tor,lathe,mix,dark,light}=K;
 const scene=new T.Scene();scene.add(K.scene);
 const hemi=new T.HemisphereLight('#fff','#fff',1),sun=new T.DirectionalLight('#fff',2);scene.add(hemi,sun,sun.target);
-sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.035;sun.shadow.radius=3;
-Object.assign(sun.shadow.camera,{left:-28,right:28,top:22,bottom:-22,near:1,far:95});
-const cam=new T.PerspectiveCamera(20,1,4,500);
+sun.castShadow=true;sun.shadow.mapSize.set(3072,3072);sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;sun.shadow.radius=3;
+Object.assign(sun.shadow.camera,{left:-30,right:30,top:26,bottom:-24,near:1,far:105});
+const cam=new T.PerspectiveCamera(20,1,6,300);const PP=window.__i3Render(T,R,scene,cam,K);
 
 /* ---------- dựng người ---------- */
 const V=(x,y,z)=>new T.Vector3(x,y,z),HR=.46;
 const face=(x,y)=>HR*.95*Math.sqrt(Math.max(0,1-(x/HR)*(x/HR)-(y/(HR*.96))*(y/(HR*.96))));
-function person(k){
-  const p=PEOPLE[k],g=new T.Group(),sk=[p.skin,mix(p.skin,'#d98a6a',.28)],part=f=>{const b=new Batch();f(b);const m=b.mesh(MAT.skin,true,true);return m};
+function person(k,extra){
+  const p=extra||PEOPLE[k],HS=new Set([light(p.hair,.05),dark(p.hair,.1),dark(p.hair,.2),p.hair]),g=new T.Group(),sk=[p.skin,mix(p.skin,'#d98a6a',.28)],SK=new Set([...sk,mix(p.skin,sk[1],.7),mix(sk[0],'#ff7f76',p.f?.5:.3),mix(sk[0],sk[1],.75)]),PL=new Set(['#2f3647','#5a6172','#8a93a6','#3b4150',p.shoe,p.glass&&p.glass[0],p.clip]),part=(f,def)=>{const b=new Batch();b.mk=c=>{const x=Array.isArray(c)?c[0]:c;return def!==undefined?def:SK.has(x)?6:HS.has(x)?7:x==='#c8d2dd'||x==='#f2bd34'?1:PL.has(x)?0:4};f(b);const m=b.mesh(MAT.skin,true,true);return m};
   const coat=p.top==='coat',fat=p.fat===true||p.fat===1?1:p.fat||0,bw=1+fat*.42,c=coat?'#f6f5fb':p.c,c0=coat?'#cfcde0':dark(p.c,.28),sy=p.sit?.06:0,hip=.56+sy;
   const body=part(b=>{
     // chân
@@ -71,7 +71,7 @@ function person(k){
       else{limb(b,[x,hip,0],[x,.16,0],r,[p.legs,dark(p.legs,.25)]);b.add(K.sph(10,8),p.shoe,x,.1,.07,{s:[.125,.1,.2]})}}
     // thân
     const hem=coat?(p.sit?.42:.3):p.skirt?.48:.46,pr=coat||p.top==='tunic'||p.top==='blazer';
-    b.add(lathe([[.0,hem],[.3*bw,hem],[(pr?.325:.3)*bw,hem+.03],[.29*bw+fat*.05,.78],[.275*bw,.95],[.23,1.08],[.11,1.16],[0,1.17]],18),[c,c0],0,sy,0,{s:[1,1,.78]});
+    b.add(lathe([[.0,hem],[.3*bw,hem],[(pr?.325:.3)*bw,hem+.03],[.29*bw+fat*.05,.78],[.275*bw,.95],[.23,1.08],[.11,1.16],[0,1.17]],36),[c,c0],0,sy,0,{s:[1,1,.78]});
     if(p.skirt)b.add(lathe([[0,.3],[.27*bw,.3],[.3*bw,.5],[.3*bw,.62],[0,.63]],16),p.legs,0,sy,p.sit?.04:0,{s:[1,1,.8]});
     const z=(y,x)=>{const r=y>.95?.275*bw-(y-.95)*.36:.285*bw+fat*.04;return Math.sqrt(Math.max(.0,r*r-x*x))*.78};
     const patch=(w,h,co,x,y,dz,rz)=>b.add(rbox(w,h,.03,.012),co,x,y+sy,z(y,x)+(dz||0),{r:[-.16,x*1.4,rz||0],k:.95});
@@ -92,6 +92,7 @@ function person(k){
       ball(b,.082,hand,H.x,H.y,H.z+.03,{s:[.075,.07,.095]});if(extra)extra(b,H)});m.position.set(s*sho[0],sho[1],sho[2]);return m};
   let aL,aR;                       // aR ở phía +x (tay trái của nhân vật)
   if(p.pose==='type'){aL=arm(-1,[.36*bw,.82,.12],[.17,.88,.5]);aR=arm(1,[.36*bw,.82,.12],[.17,.88,.5])}
+  else if(p.pose==='operate'){aL=arm(-1,[.38,.84,.2],[.13,.86,.56]);aR=arm(1,[.38,.84,.2],[.13,.86,.56])}
   else if(p.pose==='clip'){aL=arm(-1,[.38,.78,.1],[.1,.88,.4],(b,H)=>limb(b,[H.x,H.y-.03,H.z+.08],[H.x+.03,H.y+.15,H.z+.02],.014,'#2f72e8'));aR=arm(1,[.36,.76,.14],[.17,.8,.38],(b,H)=>{b.add(rbox(.42,.54,.035,.015),p.clip,H.x-.17,H.y+.08,H.z+.07,{r:[-.95,0,0]});b.add(rbox(.36,.46,.02,.008),'#ffffff',H.x-.17,H.y+.1,H.z+.083,{r:[-.95,0,0],k:1});bx(b,.14,.05,.04,'#c8d2dd',H.x-.17,H.y+.2,H.z-.1,{r:[-.95,0,0]})})}
   else if(p.pose==='folder'){aL=arm(-1,[.46,.86,.14],[.42,1.12,.36],(b,H)=>limb(b,[H.x,H.y+.02,H.z+.03],[H.x,H.y+.15,H.z+.02],.032,hand));aR=arm(1,[.4,.74,.06],[.2,.74,.34],(b,H)=>b.add(rbox(.34,.46,.06,.02),[p.clip,dark(p.clip,.2)],H.x-.02,H.y+.06,H.z-.02,{r:[-.1,.3,.2]}))}
   else if(p.pose==='point'){aL=arm(-1,[.44,.84,.16],[.46,.9,.5]);aR=arm(1,[.38,.78,.02],[.38,.56,.1])}
@@ -99,7 +100,7 @@ function person(k){
   // đầu
   const head=new T.Group();head.position.set(0,1.2+sy,0);const cy=.4,hc=[light(p.hair,.05),dark(p.hair,.1)];
   const H=part(b=>{const at=(x,y,o)=>[x,cy+y,face(x,y)+(o||0)];
-    b.add(K.sph(22,16),[sk[0],mix(sk[0],sk[1],.7)],0,cy,0,{s:[HR,HR*.96,HR*.95]});
+    b.add(K.sph(44,32),[sk[0],mix(sk[0],sk[1],.7)],0,cy,0,{s:[HR,HR*.96,HR*.95]});
     for(const s of [-1,1]){b.add(K.sph(8,7),sk[0],s*HR*.98,cy-.04,-.01,{s:[.06,.1,.075]});if(p.ear)ball(b,.036,p.ear,s*HR*1.0,cy-.17,.03);
       const q=at(s*.27,-.14,-.012);b.add(K.sph(10,7),mix(sk[0],'#ff7f76',p.f?.5:.3),q[0],q[1],q[2],{s:[.07,.045,.02],r:[.2,s*.75,0],k:1});
       const w=at(s*.165,.175,.004);b.add(cap(.018,.1,6),p.hs==='cap'?'#3a2a25':dark(p.hair,.1),w[0],w[1],w[2],{r:[0,s*.4,1.571+s*(p.f?-.1:.03)]})}
@@ -107,7 +108,7 @@ function person(k){
     else{b.add(new T.SphereGeometry(1,16,10,.35,2.44,1.62,.82),['#d3f1f5','#9cd6de'],0,cy,.012,{s:[HR*1.03,HR*1.0,HR*1.03]});for(const s of [-1,1])limb(b,[s*.38,cy-.03,.22],[s*.46,cy+.03,.02],.011,'#eef9fb')}
     if(p.glass){const [gc,sh]=p.glass;for(const s of [-1,1]){const x=s*.165,z=face(x,0)+.055;if(sh==='round')b.add(tor(.125,.018,0,6,20),gc,x,cy-.005,z,{r:[0,s*.28,0]});else{for(const y of [-.105,.105])b.add(cap(.019,.2,6),gc,x,cy+y-.005,z,{r:[0,s*.28,1.571]});for(const e of [-.125,.125])b.add(cap(.019,.19,6),gc,x+e,cy-.005,z-s*e*.28,{})}limb(b,[s*.29,cy+.03,face(.29,0)+.04],[s*.455,cy+.03,.02],.014,gc)}limb(b,[-.045,cy+.02,face(0,0)+.06],[.045,cy+.02,face(0,0)+.06],.014,gc)}
     // tóc
-    const shell=(r,y,z)=>b.add(K.sph(20,14),hc,0,cy+y,z,{s:[r,r*.98,r]}),lock=(x,y,z,a,q)=>b.add(K.sph(12,9),hc,x,cy+y,z,{s:a,r:q||[0,0,0]});
+    const shell=(r,y,z)=>b.add(K.sph(36,26),hc,0,cy+y,z,{s:[r,r*.98,r]}),lock=(x,y,z,a,q)=>b.add(K.sph(22,16),hc,x,cy+y,z,{s:a,r:q||[0,0,0]});
     if(p.hs==='cap'){b.add(new T.SphereGeometry(1,20,10,0,6.2832,0,1.45),[light(p.c,.15),p.c],0,cy+.12,-.03,{s:[HR*1.1,HR*.98,HR*1.1]});b.add(tor(HR*1.055,.045,0,8,26),p.trim,0,cy+.15,-.03,{r:[1.571-.12,0,0]});lock(0,-.02,-.2,[.42,.3,.3])}
     else if(p.hs==='curly'||p.hs==='short'){const cur=p.hs==='curly';shell(HR*(cur?1.05:1.04),.1,-.1);const n=cur?30:34;for(let i=0;i<n;i++){const t=i/n,th=.15+Math.sqrt(t)*1.25,ph=i*2.4;const x=Math.sin(th)*Math.cos(ph),y=Math.cos(th),z=Math.sin(th)*Math.sin(ph);if(z>.35&&y<.42)continue;const r=cur?.135:.125,q=cur?1:.9;b.add(K.sph(8,6),hc,x*HR*q,cy+.1+y*HR*q,-.07+z*HR*q,{s:[r*1.15,r,r*1.15]})}if(cur){lock(-.1,.4,.26,[.2,.13,.14],[.4,0,.3]);lock(.14,.42,.24,[.2,.14,.14],[.4,0,-.4]);lock(.0,.5,.1,[.22,.13,.2])}else for(const s of [-1,1])lock(s*.4,.08,.05,[.06,.13,.1])}
     else if(p.hs==='swoop'){shell(HR*1.06,.1,-.1);lock(-.1,.38,.22,[.3,.15,.2],[.35,.2,.28]);lock(.2,.36,.2,[.22,.14,.18],[.3,-.2,-.4]);lock(.02,.49,.06,[.34,.13,.3],[0,0,.12]);for(const s of [-1,1])lock(s*.42,.1,.06,[.07,.17,.12])}
@@ -118,15 +119,16 @@ function person(k){
       if(p.hs==='pony'){lock(-.16,.36,.22,[.32,.14,.19],[.42,.25,.35]);lock(.24,.31,.22,[.22,.15,.16],[.35,-.3,-.6]);for(const s of [-1,1])lock(s*.43,.0,.04,[.08,.22,.13]);b.add(tor(.1,.045,0,6,14),'#c99a94',0,cy+.5,-.3,{r:[.75,0,0]});lock(0,.6,-.42,[.2,.18,.22],[.5,0,0]);lock(.04,.36,-.62,[.2,.3,.18],[-.3,0,.1]);lock(.07,.02,-.66,[.18,.27,.16],[.1,0,.15]);lock(.03,-.26,-.58,[.12,.2,.12],[.5,0,-.2])}}
     if(p.headset){b.add(tor(HR*1.14,.035,3.1416,7,24),'#5a6172',0,cy+.06,-.04,{r:[-.1,0,0]});for(const s of [-1,1]){b.add(cyl(.13,.13,.09,16),'#5a6172',s*HR*1.1,cy-.02,0,{r:[0,0,1.571]});b.add(cyl(.09,.09,.1,16),'#8a93a6',s*HR*1.11,cy-.02,0,{r:[0,0,1.571]})}limb(b,[HR*1.08,cy-.1,.04],[.2,cy-.27,.42],.016,'#5a6172');ball(b,.04,'#3b4150',.18,cy-.27,.43)}
   });
-  const eyes=part(b=>{for(const s of [-1,1]){const x=s*.165,z=face(x,0);b.add(K.sph(14,10),'#ffffff',x,0,z-.012,{s:[.088,.108,.032],r:[0,s*.36,0],k:.96});b.add(K.sph(12,9),['#4a2c1c','#8a5a36'],x*.97,-.008,z+.006,{s:[.066,.084,.026],r:[0,s*.3,0]});b.add(K.sph(10,8),'#120c10',x*.97,-.006,z+.02,{s:[.036,.048,.016],r:[0,s*.3,0]});ball(b,.021,'#ffffff',x*.97+.024,.034,z+.034,{k:1});
+  const eyes=part(b=>{b.mk=()=>8;for(const s of [-1,1]){const x=s*.165,z=face(x,0);b.add(K.sph(14,10),'#ffffff',x,0,z-.012,{s:[.088,.108,.032],r:[0,s*.36,0],k:.96});b.add(K.sph(12,9),['#4a2c1c','#8a5a36'],x*.97,-.008,z+.006,{s:[.066,.084,.026],r:[0,s*.3,0]});b.add(K.sph(10,8),'#120c10',x*.97,-.006,z+.02,{s:[.036,.048,.016],r:[0,s*.3,0]});ball(b,.021,'#ffffff',x*.97+.024,.034,z+.034,{k:1});
     b.add(tor(.09,.015,2.6,5,12),'#2a1a18',x,-.008,z+.012,{r:[.0,s*.36,.27],s:[1,1.16,1],k:1});if(p.f)limb(b,[x+s*.075,.05,z+.0],[x+s*.118,.092,z-.035],.012,'#2a1a18')}});
   eyes.position.y=cy;eyes.castShadow=false;head.add(H,eyes);g.add(body,aL,aR,head);
+  if(extra){head.scale.setScalar(.72);g.scale.setScalar(1.15);return {p,g,body,aL,aR,head,eyes}}
   const ring=new T.Mesh(new T.RingGeometry(.46,.62,32),new T.MeshBasicMaterial({color:info(k).c,transparent:true,opacity:.75,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.035;if(p.sit)ring.visible=false;g.add(ring);
-  {const RM3=p.room==='cm'?K.CM:K.CN;g.position.set(RM3.X+p.at[0],K.FY,RM3.Z+p.at[1])};g.rotation.y=p.at[2];const sc=p.sit?1.1:1.2;head.scale.setScalar(.72);g.position.y-=p.sit?.07:0;g.scale.setScalar(sc);scene.add(g);
+  {const RM3={cm:K.CM,cn:K.CN,co:K.CO}[p.room];g.position.set(RM3.X+p.at[0],K.FY,RM3.Z+p.at[1])};g.rotation.y=p.at[2];const sc=p.sit?1.1:1.2;head.scale.setScalar(.72);g.position.y-=p.sit?.07:0;g.scale.setScalar(sc);scene.add(g);
   const px=new T.Mesh(new T.BoxGeometry(1.7,2.3,p.sit?2.1:1.4));px.position.set(0,1.1,p.sit?.5:.1);px.visible=false;px.userData.k=k;g.add(px);
   return {k,p,g,body,aL,aR,head,eyes,ring,px,hv:0,hvT:0,ph:KEYS.indexOf(k)*1.7,blink:2+KEYS.indexOf(k)*.6,top:V(0,2.02+sy+(p.hs==='bun'||p.hs==='pony'?.13:0),0),sc};
 }
-const MEN=KEYS.map(person),MAN=Object.fromEntries(MEN.map(m=>[m.k,m]));
+const MEN=KEYS.map(k=>person(k)),MAN=Object.fromEntries(MEN.map(m=>[m.k,m]));
 
 /* ---------- thẻ tên nổi ---------- */
 for(const m of MEN){const i=info(m.k),b=document.createElement('button');b.type='button';b.className='isoTag i3tag';b.dataset.iso=m.k;b.style.setProperty('--tc',i.c);
@@ -141,21 +143,36 @@ const FD=K.FLD,FL=(()=>{const g=new T.Group();g.position.set(FD.X,0,FD.Z);scene.
   const bb=document.createElement('span');bb.className='bb';bb.dataset.isobb='sport';b.append(pl,bb);tagBox.appendChild(b);
   b.addEventListener('mouseenter',()=>hover('sport'));b.addEventListener('mouseleave',()=>hover(null));b.addEventListener('focus',()=>hover('sport'));b.addEventListener('blur',()=>hover(null));
   const SP=K.SPORT||{},more=[];                           // bảng tỉ số và khán đài cũng mở tab Thể thao
-  if(SP.SB){const m=new T.Mesh(new T.BoxGeometry(2.5,3.4,.6));m.position.set(SP.SB.x-FD.X,1.7,SP.SB.z-FD.Z);m.visible=false;m.userData.k='sport';g.add(m);more.push(m)}
-  if(SP.ST){const m=new T.Mesh(new T.BoxGeometry(SP.ST.l+.4,2.4,2.0));m.position.set(SP.ST.x-FD.X,1.2,SP.ST.z-.2-FD.Z);m.visible=false;m.userData.k='sport';g.add(m);more.push(m)}
-  return {k:'sport',g,px,more,tag:b,top:V(0,2.4,0),hvT:0,tx:null,ty:null}})();
-const TG=[...MEN,FL],TAGK=Object.assign({sport:FL},MAN);
+  if(SP.SB){const m=new T.Mesh(new T.BoxGeometry(4.4,6,1));m.position.set(SP.SB.x-FD.X,3,SP.SB.z-FD.Z);m.visible=false;m.userData.k='sport';g.add(m);more.push(m)}
+  if(SP.ST){const m=new T.Mesh(new T.BoxGeometry(SP.ST.l+.6,4.4,3.5));m.position.set(SP.ST.x-FD.X,2.2,SP.ST.z-.2-FD.Z);m.visible=false;m.userData.k='sport';g.add(m);more.push(m)}
+  return {k:'sport',g,px,more,tag:b,top:V(0,3.2,0),hvT:0,tx:null,ty:null}})();
+/* ---------- Phòng mổ: đọc số ca mổ hôm nay từ app, bấm vào thì mở Lịch mổ ---------- */
+let orGo=false,orDat={mine:0,total:0,duty:false},orKey='';
+const TEAM=[{skin:'#f3c6a0',hair:'#23202a',hs:'cap',at:[-.12,-.95,0],glass:['#1d2436','sq']},{skin:'#f6cdae',hair:'#241f29',hs:'cap',f:1,at:[1.3,.92,Math.PI-.25]}].map((o,i)=>{
+  const m=person('or'+i,Object.assign({room:'co',top:'scrub',c:'#2f9c8c',trim:'#1f7468',legs:'#2f9c8c',shoe:'#eef2f5',mask:1,glove:'#d9f0ff',pose:'operate'},o));m.g.position.set(o.at[0],-.02,o.at[1]);m.g.rotation.y=o.at[2];m.i=i;m.at=o.at;K.OR.g.add(m.g);return m});
+const OP=(()=>{const C=K.CO,g=new T.Group();g.position.set(C.X+C.LX/2,K.FY,C.Z+C.LZ/2);scene.add(g);const px=new T.Mesh(new T.BoxGeometry(C.LX,2.1,C.LZ));px.position.y=1.05;px.visible=false;px.userData.k='or';g.add(px);
+  const b=document.createElement('button');b.type='button';b.className='isoTag i3tag';b.style.setProperty('--tc','#1f9a86');b.setAttribute('aria-label','Phòng mổ: mở lịch mổ');
+  const pl=$(`<span class="pl"><i style="background:#1f9a86">${ic('<path d="M14 4l6 6-9.5 9.5a2 2 0 0 1-2.8 0L4.5 16.3a2 2 0 0 1 0-2.8z"/><path d="M4 20l3-3"/>')}</i><span>Phòng mổ</span></span>`),bb=document.createElement('span');bb.className='bb';b.append(pl,bb);tagBox.appendChild(b);
+  b.addEventListener('mouseenter',()=>hover('or'));b.addEventListener('mouseleave',()=>hover(null));b.addEventListener('focus',()=>hover('or'));b.addEventListener('blur',()=>hover(null));
+  b.addEventListener('click',()=>{if(orGo||!BODY.classList.contains('iso-on'))return;const e=document.querySelector('#stats [data-jump="e"]');if(!e)return;orGo=true;desk='or';setSpin(false);before={...to,v:view};used();start(close('or'),700);setTimeout(()=>{e.click();if(BODY.classList.contains('iso-on'))orGo=false},RM.matches?0:680)});
+  return {k:'or',g,px,tag:b,bb,top:V(-.3,4.1,-1.7),hvT:0,tx:null,ty:null}})();
+function orLight(){K.lampL[2].intensity=orDat.total?{day:7,dusk:9,night:11}[tod]:{day:0,dusk:3,night:8}[tod];K.lampL[2].color.set(orDat.total?'#eafff8':'#ffe2b0');K.OR.cone(tod==='day'?.1:tod==='dusk'?.16:.24)}
+function orSync(){let d=window.__orDemo;if(!d)try{d=window.__opToday?window.__opToday():null}catch(_){}d=d||{mine:0,total:0,duty:false};const k=JSON.stringify(d);if(k===orKey)return;orKey=k;orDat=d;const on=d.total>0;
+  K.OR.board(d);K.OR.on(on);orLight();K.OR.duty(!!d.duty);OP.bb.textContent=on?(d.mine?d.mine+' ca của bác':d.total+' ca hôm nay'):'Chưa có ca';OP.tw=0;R.shadowMap.needsUpdate=true;wake()}
+function orFrame(t){if(!orDat.total)return;for(const m of TEAM){const i=m.i*2.1;m.aL.rotation.x=Math.sin(t*2.3+i)*.06;m.aR.rotation.x=Math.sin(t*1.9+i+1)*.07;m.aR.rotation.y=Math.sin(t*1.3+i)*.08;m.head.rotation.x=.2+Math.sin(t*.6+i)*.05;m.head.rotation.y=Math.sin(t*.37+i)>.75?(m.i===0?.7:-.7):Math.sin(t*.5+i)*.12;m.eyes.scale.y=(t+i)%3.3<.12?.12:1}}
+
+const TG=[...MEN,FL,OP],TAGK=Object.assign({sport:FL,or:OP},MAN);
 let hovK=null;function hover(k){if(hovK===k)return;hovK=k;for(const m of TG){m.hvT=m.k===k?1:0;m.tag.classList.toggle('hv',m.k===k)}cv.style.cursor=k?'pointer':'';wake()}
 
 /* ---------- ánh sáng theo giờ ---------- */
 const PAL={
-  day:  {sun:['#fff4e2',2.05,[13,19,16]],hemi:['#f4faff','#ece9dc',1.74],lamp:'#fff3cf',pl:0},
-  dusk: {sun:['#ffbb80',2.35,[20,13,12]],hemi:['#ffe3d6','#c29c8c',1.15],lamp:'#ffdf9a',pl:8},
-  night:{sun:['#b8caff',1.25,[-9,20,13]],hemi:['#93a9ea','#65628f',1.15],lamp:'#ffdb8c',pl:26}
+  day:  {sun:['#fff4e2',2.05,[21,16,2.5]],hemi:['#f4faff','#ece9dc',1.74],lamp:'#fff3cf',pl:0},
+  dusk: {sun:['#ffbb80',2.35,[23,8.5,-1]],hemi:['#ffe3d6','#c29c8c',1.15],lamp:'#ffdf9a',pl:8},
+  night:{sun:['#b8caff',1.25,[16,18,-5]],hemi:['#93a9ea','#65628f',1.15],lamp:'#ffdb8c',pl:26}
 };
 let tod='day';const autoTod=()=>{const h=new Date().getHours();return h<5||h>=19?'night':h<7||h>=17?'dusk':'day'};
-function light3(n){tod=n;const p=PAL[n];box.dataset.tod=n;BODY.classList.toggle('i3night',n==='night');sun.color.set(p.sun[0]);sun.intensity=p.sun[1];sun.position.set(p.sun[2][0],p.sun[2][1],p.sun[2][2]).multiplyScalar(1.5);hemi.color.set(p.hemi[0]);hemi.groundColor.set(p.hemi[1]);hemi.intensity=p.hemi[2];
-  MAT.lamp.color.set(p.lamp);K.lampL.forEach(l=>l.intensity=p.pl);if(K.SPORT&&K.SPORT.lights)K.SPORT.lights(n==='night'?1:n==='dusk'?.6:0);R.shadowMap.needsUpdate=true;wake()}
+function light3(n){tod=n;const p=PAL[n];box.dataset.tod=n;BODY.classList.toggle('i3night',n==='night');sun.color.set(p.sun[0]);sun.intensity=p.sun[1];sun.position.set(p.sun[2][0],p.sun[2][1],p.sun[2][2]).multiplyScalar(1.5);hemi.color.set(p.hemi[0]);hemi.groundColor.set(p.hemi[1]);hemi.intensity=p.hemi[2];K.lampL.forEach((l,i)=>l.intensity=p.pl*(i===2?.4:1));
+  PP.tod(n,sun,hemi);MAT.lamp.color.set(p.lamp).multiplyScalar(n==='day'?1:4.5);K.night(n==='night'?1:n==='dusk'?.55:0);orLight();if(K.SPORT&&K.SPORT.lights)K.SPORT.lights(n==='night'?1:n==='dusk'?.6:0);R.shadowMap.needsUpdate=true;wake()}
 /* đèn sân theo giờ thật: mỗi phút xem lại giờ, trừ khi anh đã tự bấm đổi ánh sáng */
 let todHand=false;setInterval(()=>{if(todHand)return;const a=autoTod();if(a!==tod)light3(a)},60000);
 /* bảng tỉ số: lấy kết quả gần nhất và trận kế tiếp từ ô Lịch thi đấu */
@@ -166,7 +183,7 @@ setInterval(sbSync,5000);
 
 /* ---------- máy quay: quỹ đạo quanh một điểm ---------- */
 const ISO=Math.PI/4,PIT=.955;            // góc nhìn mặc định: 45 độ, cao 35 độ
-const HOME={tt:{t:[K.FLD.X,1.0,K.FLD.Z],az:ISO,po:PIT,r:[K.FLD.HX-.4,K.FLD.HZ]},all:{t:[-1.2,1.5,0],az:ISO,po:.93,r:[17.2,7.6]},cm:{t:[K.CM.X+K.CM.LX/2,2.05,K.CM.Z+K.CM.LZ/2],az:ISO,po:PIT,r:[3.75,4.85]},cn:{t:[K.CN.X+K.CN.LX/2,2.05,K.CN.Z+K.CN.LZ/2],az:ISO,po:PIT,r:[4.2,5.4]}};
+const HOME={mo:{t:[K.CO.X+K.CO.LX/2,1.7,K.CO.Z+K.CO.LZ/2],az:ISO,po:PIT,r:[3.5,2.3]},tt:{t:[K.FLD.X,1.0,K.FLD.Z],az:ISO,po:PIT,r:[K.FLD.HX-.6,K.FLD.HZ-.4]},all:{t:[-.2,1.5,-5.2],az:ISO,po:.93,r:[21.5,10.4]},cm:{t:[K.CM.X+K.CM.LX/2,2.05,K.CM.Z+K.CM.LZ/2],az:ISO,po:PIT,r:[3.75,4.85]},cn:{t:[K.CN.X+K.CN.LX/2,2.05,K.CN.Z+K.CN.LZ/2],az:ISO,po:PIT,r:[4.2,5.4]}};
 const FOV=20,cur={x:0,y:0,z:0,az:.6,po:.95,d:60},to={x:0,y:0,z:0,az:.6,po:.95,d:60};let view='all',fly=null,vAz=0,vPo=0,W=1,H=1,freeT=0,freeB=0,maxD=90,spin=false,desk=null;
 const wrap=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a},clamp=(x,a,b)=>x<a?a:x>b?b:x;
 function fit(v){const h=HOME[v],tan=Math.tan(FOV*Math.PI/360),asp=W/H,fh=Math.max(.35,(H-freeT-freeB)/H);let az=h.az,[hw,hd]=h.r;
@@ -211,11 +228,11 @@ let lastRoom='all';
 box.querySelector('.i3rooms').addEventListener('click',e=>{const b=e.target.closest('[data-i3v]');if(!b)return;const v=b.dataset.i3v;lastRoom=v;setSpin(false);goView(v);LS.set('iso3dV',v)});
 
 /* ---------- bay vào bàn khi mở việc, bay ra khi quay lại ---------- */
-function close(k){if(k==='sport')return {x:FD.X,y:.6,z:FD.Z,az:cur.az+wrap(ISO-cur.az),po:1.05,d:15*Math.max(1,.62*H/W)};const m=MAN[k],p=m.g.position,yaw=Math.abs(m.p.at[2])>2?0:m.p.at[2],side=yaw+clamp(wrap(cur.az-yaw),-.55,.55);return {x:p.x,y:1.95,z:p.z,az:cur.az+wrap(side-cur.az),po:1.2,d:9.8*Math.max(1,.62*H/W)}}
+function close(k){if(k==='or')return {x:K.CO.X+3.1,y:1.5,z:K.CO.Z+1.9,az:cur.az+wrap(ISO-cur.az),po:1.08,d:12*Math.max(1,.62*H/W)};if(k==='sport')return {x:FD.X,y:1,z:FD.Z,az:cur.az+wrap(ISO-cur.az),po:1.05,d:26*Math.max(1,.62*H/W)};const m=MAN[k],p=m.g.position,yaw=Math.abs(m.p.at[2])>2?0:m.p.at[2],side=yaw+clamp(wrap(cur.az-yaw),-.55,.55);return {x:p.x,y:1.95,z:p.z,az:cur.az+wrap(side-cur.az),po:1.2,d:9.8*Math.max(1,.62*H/W)}}
 let before=null,openT=-1e4;
 OFF.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-iso]');if(!t||lost||!TAGK[t.dataset.iso]||!BODY.classList.contains('iso-on')||performance.now()-openT<1500)return;openT=performance.now();desk=t.dataset.iso;setSpin(false);before={...to,v:view};used();start(close(desk),780)},true);
 let wasOn=BODY.classList.contains('iso-on');
-new MutationObserver(()=>{const on=BODY.classList.contains('iso-on');if(!on&&BODY.dataset.desk)desk=BODY.dataset.desk;if(on===wasOn)return;wasOn=on;
+new MutationObserver(()=>{const on=BODY.classList.contains('iso-on');if(!on&&BODY.dataset.desk)desk=orGo?'or':BODY.dataset.desk;if(on)orGo=false;if(on===wasOn)return;wasOn=on;
   if(on){size();if(desk&&TAGK[desk]){Object.assign(cur,close(desk));Object.assign(to,cur);const b=before;setTimeout(()=>{if(!BODY.classList.contains('iso-on')||P.size)return;if(b&&!b.v){const {v,...q}=b;start(q,1000)}else goView(b&&b.v||lastRoom,false,1000)},300)}else goView(lastRoom,true);wake()}}).observe(BODY,{attributes:true,attributeFilter:['class','data-desk']});
 
 /* ---------- kích thước ---------- */
@@ -227,13 +244,13 @@ function size(){if(!BODY.classList.contains('iso-on')||box.hidden)return;W=box.c
 let rsT=0;new ResizeObserver(()=>{clearTimeout(rsT);rsT=setTimeout(()=>{size();if(view)goView(view,true)},60)}).observe(box);
 
 /* ---------- vòng vẽ: chỉ chạy khi sảnh 3D đang hiện ---------- */
-let raf=0,last=0,time=0,busyT=0,slow=0,wallMove=false;const tmp=V(0,0,0);
+let shN=0,warm=0,raf=0,last=0,time=0,busyT=0,slow=0,wallMove=false;const tmp=V(0,0,0);
 const live=()=>!lost&&!document.hidden&&BODY.classList.contains('iso-on')&&!box.hidden;
 function wake(){busyT=performance.now();if(!raf&&live())raf=requestAnimationFrame(tick)}
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 function tick(now){raf=0;if(!live())return;raf=requestAnimationFrame(tick);
   const act=P.size||fly||spin||now-busyT<900;if(!act&&now-last<31)return;           // đứng yên thì 30 hình/giây cho đỡ pin
-  const raw=now-last,dt=Math.min(.05,raw/1000);last=now;if(act&&raw<200){slow=slow*.94+raw*.06;if(slow>30&&dpr>1){dpr=Math.max(1,dpr-.25);slow=16;R.setPixelRatio(dpr);R.setSize(W,H,false)}}
+  const raw=now-last,dt=Math.min(.05,raw/1000);last=now;if(raw>1500||!warm)warm=now+2500;if(raw>0&&raw<1500&&now>warm){slow=slow*.94+(Math.min(raw,200)-(act?0:14))*.06;if(slow>36&&PP.q>1){PP.level(PP.q-1);slow=16;warm=now+1500}else if(slow>36&&dpr>1.5){dpr=Math.max(1.5,dpr-.25);slow=16;warm=now+1500;R.setPixelRatio(dpr);R.setSize(W,H,false)}}
   frame(dt)}
 function frame(dt){
   if(!RM.matches)time+=dt;
@@ -243,17 +260,18 @@ function frame(dt){
   const t=time;U.t.value=t%900;for(const f of K.anim)f(t);
   // tường tự hạ khi máy quay ở phía sau
   let mv=false;for(const w of K.walls){const s=(cam.position.x-w.x)*w.nx+(cam.position.z-w.z)*w.nz,g=s>0?.19:1;if(Math.abs(g-w.k)>.004){w.k+=(g-w.k)*Math.min(1,dt*7);w.g.scale.y=w.k;w.deco.visible=w.k>.6;mv=true}}
-  if(mv||wallMove)R.shadowMap.needsUpdate=true;wallMove=mv;
+  if(mv?++shN%8===0:wallMove)R.shadowMap.needsUpdate=true;const far=cur.d>46;K.REF.leaf.geometry.setDrawRange(far?36:0,far?12:36);K.REF.grass.visible=cur.d<62;wallMove=mv;
   for(const m of MEN){const i=m.ph;m.hv+=(m.hvT-m.hv)*Math.min(1,dt*12);const br=Math.sin(t*1.9+i);m.body.scale.set(1+br*.006,1+br*.012,1+br*.01);m.g.scale.setScalar(m.sc*(1+m.hv*.07));m.head.position.y=1.2+(m.p.sit?.06:0)+br*.011+m.hv*.02;
     let a=wrap(cur.az-m.p.at[2]);a=Math.abs(a)>2.1?0:clamp(a,-.85,.85)*(m.p.pose==='type'&&!m.hvT?.55+.35*Math.sin(t*.35+i):.9);m.head.rotation.y+=(a-m.head.rotation.y)*Math.min(1,dt*4);
     m.head.rotation.x=(m.p.pose==='type'?.1:.0)*(1-m.hv)+Math.sin(t*.8+i)*.03;m.head.rotation.z=Math.sin(t*.63+i*2)*.035;
     if(m.p.pose==='type'){const on=Math.sin(t*.7+i)>-.6?1:.15;m.aL.rotation.x=Math.sin(t*13+i)*.05*on;m.aR.rotation.x=Math.sin(t*11.3+i*2+1)*.05*on}
     else if(m.p.pose==='folder'){m.aL.rotation.z=Math.sin(t*2.2+i)*.07;m.aL.rotation.x=Math.sin(t*1.4)*.06}
+    else if(m.p.pose==='operate'){m.aL.rotation.x=Math.sin(t*2.1+i)*.06;m.aR.rotation.x=Math.sin(t*1.7+i)*.07}
     else if(m.p.pose==='point'){m.aL.rotation.x=Math.sin(t*1.1+i)*.13}
     else if(m.p.pose==='clip'){m.aL.rotation.z=Math.sin(t*6)*.02*(Math.sin(t*.9)>0?1:0)}
     else m.aL.rotation.x=m.aR.rotation.x=Math.sin(t*1.3+i)*.03;
     m.blink-=dt;if(m.blink<0)m.blink=2.4+((i*7+t)%3);m.eyes.scale.y=m.blink<.13?.12:1;m.ring.material.opacity=.45+.2*Math.sin(t*2+i)+m.hv*.3}
-  R.render(scene,cam);tags(dt)}
+  orFrame(t);R.info.reset();PP.focus(cur.d,Math.max(3.2,cur.d*.3));PP.render(t);tags(dt)}
 /* thẻ tên: bám theo đầu nhân vật, tự né nhau; nhìn xa thì chỉ còn biểu tượng */
 function tags(dt){const far=cur.d*Math.min(1,1),pxu=H/(2*far*Math.tan(FOV*Math.PI/360)),tiny=pxu<(W<701?17.5:16);box.classList.toggle('tiny',tiny);box.classList.toggle('mid',!tiny&&pxu<26);const L=[];
   for(const m of TG){tmp.copy(m.top);m.g.localToWorld(tmp);tmp.project(cam);const x=(tmp.x*.5+.5)*W,y=(-tmp.y*.5+.5)*H-4,off=tmp.z>1||x<-60||x>W+60||y<freeT+26||y>H+40;
@@ -265,11 +283,11 @@ document.addEventListener('visibilitychange',wake);
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;fail('Cảnh 3D bị ngắt. Bác chọn nhân viên trong danh sách bên dưới, hoặc mở lại cảnh.')});
 cv.addEventListener('webglcontextrestored',()=>{lost=false;say('');box.hidden=false;BODY.classList.add('iso-3d');size();R.shadowMap.needsUpdate=true;last=performance.now();wake()});
 
-light3(autoTod());sbSync();size();
+light3(autoTod());sbSync();orSync();setInterval(orSync,4000);size();
 {const v=LS.get('iso3dV');lastRoom=HOME[v]?v:'all'}
 const g0=fit('all');Object.assign(cur,{...g0,az:g0.az+1.5,po:.8,d:g0.d*1.18});Object.assign(to,cur);frame(0);goView(lastRoom,false,1900);
-window.__iso3d={cur,to,frame,light3,goView,size,R,start,close,MAN,stop(){cancelAnimationFrame(raf);raf=1},K};
-return {resume(){size();last=performance.now();if(!fly&&view)goView(view,true);wake()}};
+window.__iso3d={PP,cam,scene,cur,to,frame,light3,goView,size,R,start,close,MAN,stop(){cancelAnimationFrame(raf);raf=1},K};
+return {resume(){orSync();size();last=performance.now();if(!fly&&view)goView(view,true);wake()}};
 }
 
 {const go=()=>open3d();if(BODY.classList.contains('iso-on'))go();else{const mo=new MutationObserver(()=>{if(BODY.classList.contains('iso-on')){mo.disconnect();go()}});mo.observe(BODY,{attributes:true,attributeFilter:['class']})}}
