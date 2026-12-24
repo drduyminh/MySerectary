@@ -10,7 +10,7 @@ Chỉ đẩy và deploy khi người dùng đã duyệt bản artifact (bảo "�
 
 Repo này dựng theo repo riêng tư `drduyminh/Tro-ly-ca-nhan` (cùng máy chủ, khác giao diện). Repo này **công khai**: không ghi email, khoá hay dữ liệu cá nhân vào mã.
 
-Mọi thay đổi giao diện đều sửa trong artifact, không sửa ở đây. Các file `public/app.js`, `public/app.css`, `public/sport.js`, `public/office*.js`, `public/office*.css`, `public/three-0.160.0.min.js`, `public/index.html`, `public/avatar.jpg` và `public/staff/` chỉ là bản chép từ artifact.
+Mọi thay đổi giao diện đều sửa trong artifact, không sửa ở đây. Các file `public/app.js`, `public/app.css`, `public/sport.js`, `public/bantin.js`, `public/office*.js`, `public/office*.css`, `public/three-0.160.0.min.js`, `public/index.html`, `public/avatar.jpg` và `public/staff/` chỉ là bản chép từ artifact.
 
 ## Khi người dùng bảo "đẩy code lên GitHub / Cloudflare"
 1. Đọc artifact: `get_artifact` lấy version, `list_files` lấy danh sách file. Sau đó `read_file` với `paths` để tải mọi file (`app.js`, `app.css`, `index.html`, `avatar.jpg`…) vào một thư mục mới rỗng, đúng tên file.
