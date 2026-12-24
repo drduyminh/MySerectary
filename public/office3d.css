@@ -56,7 +56,6 @@ body.iso-zoom .i3tags,body.iso-zoom .i3rooms,body.iso-zoom .i3ctl{opacity:0;poin
 /* màn sáng phía trên để chữ đầu trang luôn rõ */
 #iso3d::after{content:"";position:absolute;left:0;right:0;top:0;height:170px;z-index:2;pointer-events:none;background:linear-gradient(rgba(190,232,252,.96),rgba(190,232,252,.72) 45%,rgba(190,232,252,0))}
 #iso3d[data-tod=dusk]::after{background:linear-gradient(rgba(250,196,160,.96),rgba(250,196,160,.7) 45%,rgba(250,196,160,0))}
-#iso3d[data-tod=night]::after{background:linear-gradient(rgba(20,31,75,.95),rgba(20,31,75,.68) 45%,rgba(20,31,75,0))}
 
 /* chữ đầu trang khi cảnh về đêm */
 body.iso-3d.i3night .isoTop h1{color:#fff;text-shadow:0 2px 0 #0d1740}
@@ -72,7 +71,6 @@ body.iso-3d #iso3d[data-tod=dusk]~.isoTop h1 small,body.iso-3d #iso3d[data-tod=d
 @media (max-width:384px){.i3ctl{gap:4px;right:8px}.i3ctl button{width:37px;height:37px}}
 /* bốn nút góc nhìn (thêm Thể thao) trên màn hẹp */
 @media (max-width:480px){.i3rooms{gap:2px;padding:3px}.i3rooms button{padding:0 9px;font-size:13.5px;min-height:38px}}
-@media (max-width:370px){.i3rooms button{padding:0 7px;font-size:12.5px}}
 
 /* năm góc nhìn (thêm Phòng mổ): màn hẹp thì nút Toàn cảnh thu về biểu tượng */
 .i3rooms button svg{display:none;width:20px;height:20px}

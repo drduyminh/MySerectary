@@ -3,7 +3,6 @@ import { GErr } from './google.js';
 
 const BASE = () => process.env.GEMINI_BASE || 'https://generativelanguage.googleapis.com';
 
-export const limits = () => ({ images: true });
 
 const MODEL = (tier) =>
   tier === 'complex'

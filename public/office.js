@@ -47,7 +47,7 @@ function buildList(){
 }
 
 
-let cur='lobby',lastDesk='today',busy=false;
+let busy=false;
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const fade=()=>document.getElementById('isoFade');
@@ -70,7 +70,6 @@ function stats(){
     assist:'Sẵn sàng',tools:'Tính lâm sàng',
     nckh:n(D.research,'đề tài'),sup:n(D.supplies,'vật tư'),sop:n(D.sops,'quy trình'),
     office:n(D.notes,'ghi chú'),docs:n(D.docs,'tài liệu'),
-    _open:open.length,_late:late,_ev:ev,_tot:D.tasks.length,_rs:(D.research||[]).length
   };
 }
 let lastSig='';
@@ -78,13 +77,6 @@ function refresh(){
   const st=stats(),sig=JSON.stringify(st);
   if(sig!==lastSig){lastSig=sig;
     for(const k of VIEWS){const v=st[k]||'';for(const e of document.querySelectorAll(`[data-isobb="${k}"],[data-isoem="${k}"]`))e.textContent=v}
-    const ch=document.getElementById('isoChips');
-    if(ch&&st._open!==undefined){
-      const ic={t:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',c:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',w:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5M12 16h.01"/>'};
-      const pill=(cls,icon,num,lab,pct)=>`<span class="isoStat ${cls}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${icon}</svg></i><span><b>${num}</b><small>${lab}</small>${pct===null?'':`<u><s style="width:${pct}%"></s></u>`}</span></span>`;
-      const done=st._tot?Math.round((st._tot-st._open)/st._tot*100):100;
-      ch.innerHTML=pill('g',ic.t,st._open,'việc đang mở',done)+pill('b',ic.c,st._ev,'lịch hôm nay',null)+(st._late?pill('r',ic.w,st._late,'việc quá hạn',null):'');
-    }
   }
 }
 function greet(){
@@ -95,14 +87,14 @@ function greet(){
 }
 
 function setLobby(push){
-  cur='lobby';document.body.classList.add('iso-on');delete document.body.dataset.desk;placeTools(true);
+  document.body.classList.add('iso-on');delete document.body.dataset.desk;placeTools(true);
   if(location.hash!=='#sanh')history[push?'pushState':'replaceState'](null,'','#sanh');
   refresh();window.scrollTo(0,0);
 }
 function showDesk(v){
   if(!isView(v))v='today';
   const was=document.body.classList.contains('iso-on');
-  cur=v;lastDesk=v;document.body.classList.remove('iso-on');document.body.dataset.desk=v;placeTools(false);
+  document.body.classList.remove('iso-on');document.body.dataset.desk=v;placeTools(false);
   const s=STAFF[v]||PAGES[v];
   const B=document.body.style;B.setProperty('--dc',s.c);B.setProperty('--dcl',shade(s.c,.25));B.setProperty('--dcd',shade(s.c,-.28));
   const w=document.getElementById('isoWho');w.innerHTML=`<span class="av" style="background:${shade(s.c,.55)}"></span><span><b>${s.n}</b><small>${s.r}</small></span>`;if(STAFF[v])w.firstChild.appendChild(portrait(s));else{w.firstChild.classList.add('pg');w.firstChild.innerHTML=window.__sportIcon||''}
@@ -170,5 +162,5 @@ document.getElementById('isoBack').addEventListener('click',()=>{showOffice(true
 buildList();greet();
 const h0=(window.__isoH0||'').slice(1);
 if(isView(h0))showDesk(h0);else setLobby();
-setInterval(refresh,1500);setInterval(greet,60000);
+setInterval(()=>{refresh();greet()},60000);
 })();

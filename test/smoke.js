@@ -76,6 +76,12 @@ await t('db: ghi, đọc, liệt kê, xoá', async () => {
   assert.equal(r.docs.find((d) => d.id === 't1').data.title, 'Việc 1');
   r = await (await A.api('GET', '/api/db/doc?path=meta/pm')).json(); assert.deepEqual(r, { exists: true, data: { sel: ['x'] } });
   r = await (await A.api('GET', '/api/db/doc?path=meta/none')).json(); assert.equal(r.exists, false);
+  r = await (await A.api('GET', '/api/db/all?cols=tasks,meta,notes')).json();
+  assert.deepEqual(Object.keys(r.cols), ['tasks', 'meta', 'notes']);
+  assert.deepEqual(r.cols.tasks.map((d) => d.id).sort(), ['gc_a@b+c~d', 't1']);
+  assert.equal(r.cols.tasks.find((d) => d.id === 't1').data.title, 'Việc 1');
+  assert.ok(r.cols.meta.some((d) => d.id === 'pm')); assert.deepEqual(r.cols.notes, []);
+  assert.equal((await A.api('GET', '/api/db/all?cols=tasks,../x')).status, 400);
   await A.api('DELETE', '/api/db/doc?path=tasks/t1');
   r = await (await A.api('GET', '/api/db/list?prefix=' + encodeURIComponent('tasks/'))).json(); assert.equal(r.docs.length, 1);
 });
@@ -96,6 +102,7 @@ await t('người dùng thứ hai không thấy dữ liệu của người thứ
   mock.setUser({ sub: 'u2', email: 'bs.b@example.com', name: 'BS B' });
   await B.login();
   const r = await (await B.api('GET', '/api/db/list?prefix=tasks/')).json(); assert.equal(r.docs.length, 0);
+  assert.deepEqual((await (await B.api('GET', '/api/db/all?cols=tasks')).json()).cols.tasks, []);
   const d = await (await B.api('GET', '/api/db/doc?path=meta/pm')).json(); assert.equal(d.exists, false);
   await B.api('PUT', '/api/db/doc?path=tasks/t1', { data: { title: 'của B' } });
   const a = await (await A.api('GET', '/api/db/doc?path=tasks/t1')).json(); assert.equal(a.exists, false);

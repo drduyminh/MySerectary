@@ -21,6 +21,7 @@ export async function startWorker(mockBase, vars = {}, port = 8800 + Math.floor(
     cwd: path.resolve(import.meta.dirname, '..'),
     env: { ...process.env, WRANGLER_SEND_METRICS: 'false', NO_PROXY: '127.0.0.1,localhost', no_proxy: '127.0.0.1,localhost', CI: '1' },
     stdio: ['ignore', 'pipe', 'pipe'],
+    detached: true, // nhóm tiến trình riêng để close() tắt được cả wrangler và workerd
   });
   let log = '';
   child.stdout.on('data', (d) => { log += d; });
@@ -44,6 +45,6 @@ export async function startWorker(mockBase, vars = {}, port = 8800 + Math.floor(
       const d = new DatabaseSync(sqlite(), { readOnly: true });
       try { return d.prepare(sql).all(...params); } finally { d.close(); }
     },
-    close: () => new Promise((r) => { child.once('exit', r); child.kill('SIGTERM'); setTimeout(() => { try { child.kill('SIGKILL'); } catch {} r(); }, 4000); }),
+    close: () => new Promise((r) => { child.once('exit', r); const kill = (s) => { try { process.kill(-child.pid, s); } catch { /* đã tắt */ } }; kill('SIGTERM'); setTimeout(() => { kill('SIGKILL'); r(); }, 4000).unref(); }),
   };
 }

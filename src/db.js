@@ -51,6 +51,15 @@ export async function listDocs(db, userId, col) {
   return (r.results || []).map((x) => ({ id: x.id, data: parse(x.data) }));
 }
 
+/* Nhiều collection trong một truy vấn: { tên: [{ id, data }] }, collection trống vẫn có mảng rỗng */
+export async function listCols(db, userId, cols) {
+  const out = Object.fromEntries(cols.map((c) => [c, []]));
+  const marks = cols.map((_, i) => '?' + (i + 2)).join(', ');
+  const r = await db.prepare(`SELECT col, id, data FROM docs WHERE user_id = ?1 AND col IN (${marks}) ORDER BY col, id`).bind(userId, ...cols).all();
+  for (const x of r.results || []) out[x.col].push({ id: x.id, data: parse(x.data) });
+  return out;
+}
+
 export async function getDoc(db, userId, col, id) {
   const r = await db.prepare('SELECT data FROM docs WHERE user_id = ?1 AND col = ?2 AND id = ?3').bind(userId, col, id).first();
   return r ? parse(r.data) : null;

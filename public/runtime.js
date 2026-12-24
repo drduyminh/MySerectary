@@ -69,13 +69,27 @@
   const fire = (c) => { const s = colSnap(c); c.subs.forEach((f) => { try { f.ok(s); } catch (e) { console.error(e); } }); };
   const fireDoc = (p, d) => { const s = docSnap(p.split('/')[1], d.data); d.subs.forEach((f) => { try { f.ok(s); } catch (e) { console.error(e); } }); };
 
-  async function loadCol(name) {
-    const j = await api('GET', '/api/db/list?prefix=' + encodeURIComponent(name + '/'));
-    const c = colOf(name);
-    const next = new Map(j.docs.map((d) => [d.id, d.data]));
-    const changed = !c.loaded || next.size !== c.map.size || [...next].some(([k, v]) => !same(c.map.get(k), v));
-    c.map = next; c.loaded = true;
-    if (changed) fire(c);
+  /* Một yêu cầu cho nhiều collection (lúc mở app và khi đồng bộ định kỳ) */
+  async function loadCols(names) {
+    const j = await api('GET', '/api/db/all?cols=' + names.map(encodeURIComponent).join(','));
+    for (const name of names) {
+      const c = colOf(name);
+      const next = new Map(j.cols[name].map((d) => [d.id, d.data]));
+      const changed = !c.loaded || next.size !== c.map.size || [...next].some(([k, v]) => !same(c.map.get(k), v));
+      c.map = next; c.loaded = true;
+      if (changed) fire(c);
+    }
+  }
+  /* gom các collection được yêu cầu trong cùng một nhịp thành một lần gọi */
+  let batch = null;
+  function loadCol(name) {
+    if (!batch) {
+      const b = { names: new Set() };
+      b.done = new Promise((ok) => setTimeout(ok, 0)).then(() => { batch = null; return loadCols([...b.names]); });
+      batch = b;
+    }
+    batch.names.add(name);
+    return batch.done;
   }
 
   async function loadDoc(path) {
@@ -142,7 +156,8 @@
     if (syncing || document.hidden) return;
     syncing = true;
     try {
-      for (const [n, c] of cols) if (c.loaded && c.subs.size) await loadCol(n);
+      const names = [...cols].filter(([, c]) => c.loaded && c.subs.size).map(([n]) => n);
+      if (names.length) await loadCols(names);
       for (const [p, d] of docs) if (d.loaded && d.subs.size) await loadDoc(p);
     } catch (_) { /* thử lại lần sau */ } finally { syncing = false; }
   }

@@ -1,7 +1,7 @@
 import process from 'node:process';
 /* MySerectary 2.0 — máy chủ trên Cloudflare Workers + D1.
    Tệp tĩnh (public/) do Workers Static Assets phục vụ; Worker chỉ xử lý /auth/*, /api/* và /healthz. */
-import { init, upsertUser, getUser, listDocs, getDoc, setDoc, delDoc, bumpUsage, deleteUser } from './db.js';
+import { init, upsertUser, getUser, listDocs, listCols, getDoc, setDoc, delDoc, bumpUsage, deleteUser } from './db.js';
 import { signSession, readSession, encrypt, parseCookies, rand } from './security.js';
 import { authUrl, exchangeCode, userInfo, primeToken, callGoogle, revokeToken, forgetToken, GErr } from './google.js';
 import { callPubMed } from './pubmed.js';
@@ -123,6 +123,11 @@ async function route(req, env, url, R) {
     if (!/^[A-Za-z0-9_-]{1,40}\/$/.test(prefix)) throw bad('prefix sai');
     return R.json({ docs: await listDocs(db, user.id, prefix.slice(0, -1)) });
   }
+  if (p === '/api/db/all' && m === 'GET') {
+    const cols = [...new Set((url.searchParams.get('cols') || '').split(','))];
+    if (cols.length > 30 || !cols.every((c) => /^[A-Za-z0-9_-]{1,40}$/.test(c))) throw bad('cols sai');
+    return R.json({ cols: await listCols(db, user.id, cols) });
+  }
   if (p === '/api/db/doc') {
     const path = url.searchParams.get('path');
     if (!okPath(path)) throw bad('path sai');
@@ -150,7 +155,6 @@ async function route(req, env, url, R) {
   if (p === '/api/pl' && m === 'GET') return R.json(await standings());
 
   /* ---------- AI (Gemini) ---------- */
-  if (p === '/api/ai/limits' && m === 'GET') return R.json(ai.limits());
   if (p === '/api/ai' && m === 'POST') {
     const b = await body(req);
     const cap = +process.env.AI_DAILY_LIMIT || 150;

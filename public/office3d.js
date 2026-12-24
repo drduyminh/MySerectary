@@ -184,14 +184,14 @@ setInterval(sbSync,5000);
 /* ---------- máy quay: quỹ đạo quanh một điểm ---------- */
 const ISO=Math.PI/4,PIT=.955;            // góc nhìn mặc định: 45 độ, cao 35 độ
 const HOME={mo:{t:[K.CO.X+K.CO.LX/2,1.7,K.CO.Z+K.CO.LZ/2],az:ISO,po:PIT,r:[3.5,2.3]},tt:{t:[K.FLD.X,1.0,K.FLD.Z],az:ISO,po:PIT,r:[K.FLD.HX-.6,K.FLD.HZ-.4]},all:{t:[-.2,1.5,-5.2],az:ISO,po:.93,r:[21.5,10.4]},cm:{t:[K.CM.X+K.CM.LX/2,2.05,K.CM.Z+K.CM.LZ/2],az:ISO,po:PIT,r:[3.75,4.85]},cn:{t:[K.CN.X+K.CN.LX/2,2.05,K.CN.Z+K.CN.LZ/2],az:ISO,po:PIT,r:[4.2,5.4]}};
-const FOV=20,cur={x:0,y:0,z:0,az:.6,po:.95,d:60},to={x:0,y:0,z:0,az:.6,po:.95,d:60};let view='all',fly=null,vAz=0,vPo=0,W=1,H=1,freeT=0,freeB=0,maxD=90,spin=false,desk=null;
+const FOV=20,cur={x:0,y:0,z:0,az:.6,po:.95,d:60},to={x:0,y:0,z:0,az:.6,po:.95,d:60};let view='all',fly=null,vAz=0,W=1,H=1,freeT=0,freeB=0,maxD=90,spin=false,desk=null;
 const wrap=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a},clamp=(x,a,b)=>x<a?a:x>b?b:x;
 function fit(v){const h=HOME[v],tan=Math.tan(FOV*Math.PI/360),asp=W/H,fh=Math.max(.35,(H-freeT-freeB)/H);let az=h.az,[hw,hd]=h.r;
   if(v==='all'&&asp<.8)az=1.15;                                  // màn dọc: nhìn dọc khuôn viên cho vừa khung
   const w=Math.abs(Math.cos(az))*hw+Math.abs(Math.sin(az))*hd,dep=Math.abs(Math.sin(az))*hw+Math.abs(Math.cos(az))*hd,hh=dep*Math.cos(h.po)+(v==='all'?2.9:3.1);
   return {x:h.t[0],y:h.t[1],z:h.t[2],az,po:h.po,d:clamp(Math.max(w/(tan*asp),hh/(tan*fh))*(v==='all'?.93:.98)+dep*.35,16,260)}}
 function goView(v,fast,ms){view=v;box.querySelectorAll('[data-i3v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.i3v===v)));const g=fit(v);g.az=cur.az+wrap(g.az-cur.az);start(g,fast?0:ms||1100)}
-function start(g,ms){Object.assign(to,g);vAz=vPo=0;if(!ms||RM.matches){Object.assign(cur,to);fly=null}else fly={a:{...cur},t:0,ms};wake()}
+function start(g,ms){Object.assign(to,g);vAz=0;if(!ms||RM.matches){Object.assign(cur,to);fly=null}else fly={a:{...cur},t:0,ms};wake()}
 const free=()=>{fly=null;view='';box.querySelectorAll('[data-i3v]').forEach(b=>b.setAttribute('aria-pressed','false'))};
 function zoom(f,px,py){fly=null;const d0=to.d,d1=clamp(d0*f,11,maxD);if(px!==undefined&&d1<d0){const p=ground(px,py);if(p){const k=1-d1/d0;to.x+=(p.x-to.x)*k;to.z+=(p.z-to.z)*k;bound()}}to.d=d1;wake()}
 function bound(){to.x=clamp(to.x,-23,18);to.z=clamp(to.z,-13,11.5)}
@@ -204,15 +204,15 @@ function pan(dx,dy){const k=2*to.d*Math.tan(FOV*Math.PI/360)/H,s=Math.sin(to.az)
 function rot(dx,dy){const k=3.4/Math.min(W,H,900);to.az-=dx*k;to.po=clamp(to.po-dy*k*.8,.16,1.36)}
 
 /* ---------- chạm, chuột, phím ---------- */
-const P=new Map();let moved=0,downT=0,downK=null,pinch=0,lastM=0,idleT=0;
-const used=()=>{idleT=performance.now();if(spin)setSpin(false)};
-const down=(e,k)=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===1){moved=0;downT=performance.now();downK=k||pick(e.clientX,e.clientY);vAz=vPo=0;fly=null;Object.assign(to,cur)}else{moved=99;pinch=0}};
+const P=new Map();let moved=0,downT=0,downK=null,pinch=0,lastM=0;
+const used=()=>{if(spin)setSpin(false)};
+const down=(e,k)=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===1){moved=0;downT=performance.now();downK=k||pick(e.clientX,e.clientY);vAz=0;fly=null;Object.assign(to,cur)}else{moved=99;pinch=0}};
 cv.addEventListener('pointerdown',e=>down(e));
 for(const m of TG)m.tag.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')down(e,m.k)});   // ngón tay đặt lên thẻ tên vẫn xoay, chụm được
 cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);
   if(!p){if(e.pointerType==='mouse')hover(pick(e.clientX,e.clientY));return}
   const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
-  if(P.size===1){moved+=Math.abs(dx)+Math.abs(dy);if(moved<7)return;if(hovK)hover(null);free();used();if(e.shiftKey||e.buttons===2||e.buttons===4)pan(dx,dy);else{rot(dx,dy);const n=performance.now(),dt=Math.max(8,n-lastM);lastM=n;vAz=vAz*.5-dx*3.4/Math.min(W,H,900)/dt*16*.5;vPo=0}}
+  if(P.size===1){moved+=Math.abs(dx)+Math.abs(dy);if(moved<7)return;if(hovK)hover(null);free();used();if(e.shiftKey||e.buttons===2||e.buttons===4)pan(dx,dy);else{rot(dx,dy);const n=performance.now(),dt=Math.max(8,n-lastM);lastM=n;vAz=vAz*.5-dx*3.4/Math.min(W,H,900)/dt*16*.5}}
   else if(P.size===2){const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2,an=Math.atan2(b.y-a.y,b.x-a.x);free();used();if(pinch){const q=pinch;to.d=clamp(to.d*q.d/d,11,maxD);pan(cx-q.x,cy-q.y);to.az+=wrap(an-q.an)}pinch={d,x:cx,y:cy,an}}
   wake()});
 const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);pinch=0;if(P.size)return;if(performance.now()-lastM>90)vAz=0;if(e.type==='pointerup'&&moved<7&&performance.now()-downT<600&&e.button<1){const k=downK||pick(e.clientX,e.clientY);if(k)TAGK[k].tag.click()}wake()};
