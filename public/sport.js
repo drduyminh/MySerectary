@@ -71,12 +71,16 @@ window.__sportScene=function(){
     +t(u,3.06,.15,'#ffd23f',800,'BẢNG TỈ SỐ')+t(u-.565,2.86,.1,'#8fd0ff',700,'KẾT QUẢ')+t(u+.565,2.86,.1,'#8fd0ff',700,'TRẬN KẾ')
     +t(u-.565,2.62,.15,'#ffffff',800,'','sbA')+t(u-.565,2.33,.24,'#ffb02e',800,'','sbB')+t(u-.565,2.15,.09,'#b9c6dc',600,'','sbC')
     +t(u+.565,2.62,.15,'#ffffff',800,'','sbD')+t(u+.565,2.36,.19,'#ffb02e',800,'','sbE')+t(u+.565,2.15,.09,'#b9c6dc',600,'','sbF')+`</g>`}
+  const dark25=c=>({'#ffffff':'#c9cfd6','#ffd23f':'#d9a521'})[c]||'rgba(0,0,0,.25)';
   {const L=3.6,u0=X+2.35-L/2,CON=['#ece8de','#d4d0c6','#bdb7aa'],SC=[['#f0625a','#e0483f','#b3352e'],['#5aa5f0','#2f7de0','#2466b8'],['#ffe26b','#f4c534','#d9a521']];
    o+=tube([u0,-2.0,0],[u0,-2.0,2.18],6,'#d4d9df','#9aa3ad')+tube([u0+L,-2.0,0],[u0+L,-2.0,2.18],6,'#d4d9df','#9aa3ad');
    o+=box(u0-.05,-2.07,0,L+.1,.12,1.05,['#5aa5f0','#3f86d6','#2a66b0']);
    [['#e0483f','#ffffff'],['#2f7de0','#ffd23f'],['#2fa36b','#ffffff'],['#f39a2b','#1d3b66']].forEach(([a,b],i)=>{const u=u0+.45+i*.9;o+=tube([u,-2.08,2.0],[u,-2.08,3.15],3,'#d4d9df','#aab2bc');o+=`<g transform="${WU(-2.08)}"><rect x="${f2(u+.02)}" y="2.76" width=".56" height=".34" fill="${a}"/>${i%2?`<rect x="${f2(u+.02)}" y="2.76" width=".56" height=".17" fill="${b}"/>`:`<path d="M${f2(u+.02)} 2.76 l.26 .17 -.26 .17z" fill="${b}"/>`}</g>`});
    for(let i=2;i>=0;i--){const v=-.78-i*.46+.0,h=.3*(i+1);o+=box(u0,v-.0,0,L,.46,h,CON);
-    for(let j=0;j<7;j++){const u=u0+.3+j*(L-.6)/6-.18,c=SC[(i+j)%3];o+=box(u,v+.08,h+.05,.36,.06,.3,c)+box(u,v+.12,h,.36,.3,.09,c)}}
+    for(let j=0;j<7;j++){const u=u0+.3+j*(L-.6)/6-.18,c=SC[(i+j)%3];o+=box(u,v+.08,h+.05,.36,.06,.3,c)+box(u,v+.12,h,.36,.3,.09,c);
+     if(i<1&&j!==3){const k=i*7+j,sh=['#e0483f','#2f7de0','#ffd23f','#2fa36b','#f39a2b','#ffffff','#9b59b6','#e86ea0'][(i*5+j*3)%8],sk=['#f3c6a0','#e8b48a','#f6cdae','#d9a27a'][k%4],B=P(u+.18,v+.3,h+.09),Tp=P(u+.18,v+.3,h+.56),Hd=P(u+.18,v+.3,h+.76),up=k%4===0;   // khán giả
+      if(up)o+=`<path d="M${f(Tp[0]-7)} ${f(Tp[1]+4)}l-6 -24M${f(Tp[0]+7)} ${f(Tp[1]+4)}l6 -24" stroke="${sh}" stroke-width="6" stroke-linecap="round"/>`;
+      o+=`<rect x="${f(B[0]-11)}" y="${f(Tp[1])}" width="22" height="${f(B[1]-Tp[1])}" rx="8" fill="${sh}" stroke="${dark25(sh)}" stroke-width="1"/><circle cx="${f(Hd[0])}" cy="${f(Hd[1])}" r="9.5" fill="${sk}"/><path d="M${f(Hd[0]-9.5)} ${f(Hd[1]-1)}a9.5 9.5 0 0 1 19 0z" fill="#2a2228"/>`}}}
    o+=tube([u0,-.36,0],[u0,-.36,1.8],6,'#d4d9df','#9aa3ad')+tube([u0+L,-.36,0],[u0+L,-.36,1.8],6,'#d4d9df','#9aa3ad');
    o+=poly([P(u0-.18,-2.12,2.2),P(u0+L+.18,-2.12,2.2),P(u0+L+.18,-.22,1.78),P(u0-.18,-.22,1.78)],'#4f9bf0',' stroke="#2f74cf" stroke-width="2"')+poly([P(u0+L+.18,-2.12,2.2),P(u0+L+.18,-.22,1.78),P(u0+L+.18,-.22,1.7),P(u0+L+.18,-2.12,2.12)],'#2f74cf')}
   // hàng rào phía sau
@@ -119,9 +123,10 @@ window.__sportTagAt=[725,440];
 /* Tab Thể thao: app.js đưa ô Lịch thi đấu của Thư ký Vy (#fxPanel) lên đầu tab khi mở, dùng chung dữ liệu.
    Bảng tỉ số, cầu thủ, đèn sân và khán đài của sảnh 3D nằm trong office3d-world.js. */
 })();
+
 /* bảng tỉ số 2.5D: lấy kết quả gần nhất và trận kế tiếp từ ô Lịch thi đấu */
 (function(){const p2=n=>String(n).padStart(2,'0'),dd=t=>{const d=new Date(t);return p2(d.getDate())+'/'+p2(d.getMonth()+1)},hm=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};
- let key='';function sync(){let L=[];try{L=typeof FX!=='undefined'&&Array.isArray(FX)?FX:[]}catch(_){}const now=Date.now(),ts=m=>Date.parse(m.t),done=L.filter(m=>Array.isArray(m.sc)&&ts(m)<=now),up=L.filter(m=>!Array.isArray(m.sc)&&ts(m)>now-2*3600e3);
+ let key='';function sync(){let L=[];try{const x=typeof window.__fxList==='function'?window.__fxList():[];L=Array.isArray(x)?x:[]}catch(_){}const now=Date.now(),ts=m=>Date.parse(m.t),done=L.filter(m=>Array.isArray(m.sc)&&ts(m)<=now),up=L.filter(m=>!Array.isArray(m.sc)&&ts(m)>now-2*3600e3);
   const a=done.length?done[done.length-1]:null,b=up.length?up[0]:null,v={sbA:a?a.h+' · '+a.a:'Chưa có',sbB:a?a.sc[0]+' - '+a.sc[1]:'',sbC:a?dd(a.t):'',sbD:b?b.h+' · '+b.a:'Chưa có',sbE:b?hm(b.t):'',sbF:b?'Ngày '+dd(b.t):''},k=JSON.stringify(v)+document.querySelectorAll('.spSb').length;if(k===key)return;key=k;
   for(const g of document.querySelectorAll('.spSb'))for(const c in v){const e=g.querySelector('.'+c);if(e)e.textContent=v[c]}}
  setInterval(sync,5000);setTimeout(sync,800)})();

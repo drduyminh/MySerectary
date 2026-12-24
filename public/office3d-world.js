@@ -560,6 +560,22 @@ const FLD={X:1.4,Z:-12.4,HX:5.3,HZ:3.3,CX:3.8,CZ:2.1},SPORT={};
   const mvx=BP.x-BALL.position.x,mvz=BP.z-BALL.position.z,mv=Math.hypot(mvx,mvz);if(mv>1e-4&&mv<1){_ax.set(mvz,0,-mvx).normalize();_bq.setFromAxisAngle(_ax,mv/BR);BALL.quaternion.premultiply(_bq)}
   BALL.position.copy(BP);bsh.position.set(BP.x,.044,BP.z);bsh.scale.setScalar(1/(1+(BP.y-BR)*1.5))}
  give(PLY[0],1.4);step(0);anim.push(step);
+ /* khán giả trên khán đài: ngồi đung đưa, thỉnh thoảng giơ tay cổ vũ, đứng bật dậy khi có bàn */
+ const FANS=[];{const L=ST.L,SH=['#e0483f','#2f7de0','#ffd23f','#2fa36b','#f39a2b','#ffffff','#9b59b6','#e86ea0'];let n=0;
+  for(let i=0;i<3;i++)for(let j=0;j<7;j++){if((i*7+j)%3===1)continue;n++;
+   const x=ST.X-L/2+.3+j*(L-.6)/6,z=ST.Z+.5-i*.46+.05,y=.3*(i+1)+.09,sh=SH[(i*5+j*3)%SH.length],sk=SKN[(i+j*2)%6],hr=HAIR[(i*2+j)%6],LG='#3f4a63';
+   const mk=f=>{const b=new Batch();f(b);return b.mesh(MAT.solid,false,false)},g=new T.Group();g.position.set(x,y,z);
+   const body=mk(b=>{b.add(cap(.11,.13,9),[sh,dark(sh,.2)],0,.21,0,{s:[1,1,.8]});
+    for(const s of [-1,1]){limb(b,[s*.06,.03,.02],[s*.06,.03,.2],.045,LG);limb(b,[s*.06,.03,.2],[s*.06,-.22,.24],.04,LG);b.add(sph(8,6),'#262a33',s*.06,-.25,.28,{s:[.045,.035,.07]})}
+    b.add(sph(12,9),sk,0,.48,0,{s:[.12,.115,.115]});b.add(new T.SphereGeometry(1,12,7,0,6.2832,0,1.2),[light(hr,.1),hr],0,.5,-.01,{s:[.125,.12,.125]});for(const s of [-1,1])ball(b,.016,'#1d1b22',s*.042,.48,.105)});
+   const arm=s=>{const m=mk(b=>{ball(b,.04,sh,0,0,0);limb(b,[0,0,0],[0,-.18,0],.035,sh);ball(b,.035,sk,0,-.2,0)});m.position.set(s*.14,.32,0);return m};
+   const aL=arm(1),aR=arm(-1);g.add(body,aL,aR);let fl=null;
+   if(n%4===0){const fc=n%8===0?'#e0483f':'#2f7de0';fl=mk(b=>{limb(b,[0,0,0],[0,.34,0],.009,'#d4d9df');b.add(cube,fc,.1,.28,0,{s:[.2,.12,.012]})});fl.position.set(0,-.2,0);aL.add(fl)}
+   scene.add(g);FANS.push({g,aL,aR,fl,ph:n*1.37,y})}}
+ anim.push(t=>{const goal=SIM.st==='goal';for(const f of FANS){const c=goal||Math.sin(t*.7+f.ph*2.1)>.93,k=Math.abs(Math.sin(t*7+f.ph));
+  f.g.position.y=f.y+(goal?k*.12:0);f.g.rotation.z=Math.sin(t*1.3+f.ph)*.04;
+  const up=c?2.6:.15+Math.sin(t*1.1+f.ph)*.05;f.aL.rotation.z=up+(c?Math.sin(t*9+f.ph)*.25:0);f.aR.rotation.z=-up-(c?Math.sin(t*9+f.ph+1)*.25:0);if(f.fl)f.fl.rotation.z=-f.aL.rotation.z}});
+
  Object.assign(SPORT,{board,lights,SIM,PLY,SB:{x:SB.X,z:SB.Z},ST:{x:ST.X,z:ST.Z,l:ST.L},level:()=>lv});
  seed=sd}
 

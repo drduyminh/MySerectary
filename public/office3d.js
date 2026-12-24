@@ -162,7 +162,7 @@ function light3(n){tod=n;const p=PAL[n];box.dataset.tod=n;BODY.classList.toggle(
 /* đèn sân theo giờ thật: mỗi phút xem lại giờ, trừ khi anh đã tự bấm đổi ánh sáng */
 let todHand=false;setInterval(()=>{if(todHand)return;const a=autoTod();if(a!==tod)light3(a)},60000);
 /* bảng tỉ số: lấy kết quả gần nhất và trận kế tiếp từ ô Lịch thi đấu */
-let sbKey='';function sbSync(){const S=K.SPORT;if(!S||!S.board)return;let L=[];try{L=typeof FX!=='undefined'&&Array.isArray(FX)?FX:[]}catch(_){}
+let sbKey='';function sbSync(){const S=K.SPORT;if(!S||!S.board)return;let L=[];try{const x=typeof window.__fxList==='function'?window.__fxList():[];L=Array.isArray(x)?x:[]}catch(_){}
   const now=Date.now(),ts=m=>Date.parse(m.t),done=L.filter(m=>Array.isArray(m.sc)&&ts(m)<=now),up=L.filter(m=>!Array.isArray(m.sc)&&ts(m)>now-2*3600e3);
   const d={last:done.length?done[done.length-1]:null,next:up.length?up[0]:null},k=JSON.stringify(d);if(k===sbKey)return;sbKey=k;S.board(d);wake()}
 setInterval(sbSync,5000);
