@@ -206,17 +206,22 @@ function rot(dx,dy){const k=3.4/Math.min(W,H,900);to.az-=dx*k;to.po=clamp(to.po-
 /* ---------- chạm, chuột, phím ---------- */
 const P=new Map();let moved=0,downT=0,downK=null,pinch=0,lastM=0;
 const used=()=>{if(spin)setSpin(false)};
-const down=(e,k)=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===1){moved=0;downT=performance.now();downK=k||pick(e.clientX,e.clientY);vAz=0;fly=null;Object.assign(to,cur)}else{moved=99;pinch=0}};
+/* iOS có lúc không báo nhấc ngón (cảnh bị ẩn giữa chừng khi mở trang): ngón "ma" còn trong P làm kẹt xoay, chụm.
+   Ngón chính (isPrimary) đặt xuống nghĩa là không còn ngón nào khác, nên xoá sạch rồi mới ghi */
+const reset=()=>{P.clear();pinch=0;vAz=0;moved=99;downK=null};
+const down=(e,k)=>{if(e.isPrimary)reset();try{cv.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===1){moved=0;downT=performance.now();downK=k||pick(e.clientX,e.clientY);vAz=0;fly=null;Object.assign(to,cur)}else{moved=99;pinch=0}};
 cv.addEventListener('pointerdown',e=>down(e));
 for(const m of TG)m.tag.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')down(e,m.k)});   // ngón tay đặt lên thẻ tên vẫn xoay, chụm được
-cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);
-  if(!p){if(e.pointerType==='mouse')hover(pick(e.clientX,e.clientY));return}
+addEventListener('pointermove',e=>{const p=P.get(e.pointerId);
+  if(!p){if(e.pointerType==='mouse'&&e.target===cv)hover(pick(e.clientX,e.clientY));return}
   const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
   if(P.size===1){moved+=Math.abs(dx)+Math.abs(dy);if(moved<7)return;if(hovK)hover(null);free();used();if(e.shiftKey||e.buttons===2||e.buttons===4)pan(dx,dy);else{rot(dx,dy);const n=performance.now(),dt=Math.max(8,n-lastM);lastM=n;vAz=vAz*.5-dx*3.4/Math.min(W,H,900)/dt*16*.5}}
   else if(P.size===2){const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2,an=Math.atan2(b.y-a.y,b.x-a.x);free();used();if(pinch){const q=pinch;to.d=clamp(to.d*q.d/d,11,maxD);pan(cx-q.x,cy-q.y);to.az+=wrap(an-q.an)}pinch={d,x:cx,y:cy,an}}
   wake()});
 const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);pinch=0;if(P.size)return;if(performance.now()-lastM>90)vAz=0;if(e.type==='pointerup'&&moved<7&&performance.now()-downT<600&&e.button<1){const k=downK||pick(e.clientX,e.clientY);if(k)TAGK[k].tag.click()}wake()};
-cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('pointerleave',()=>{if(!P.size)hover(null)});
+addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('blur',reset);
+for(const el of [cv,byId('i3tags')])el.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});   // giữ cử chỉ cho cảnh kể cả khi iOS quên touch-action sau lúc ẩn
+cv.addEventListener('pointerleave',()=>{if(!P.size)hover(null)});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('wheel',e=>{e.preventDefault();free();used();zoom(Math.exp(clamp(e.deltaY*(e.deltaMode?16:1),-120,120)*(e.ctrlKey?.008:.0016)),e.clientX,e.clientY)},{passive:false});
 cv.addEventListener('dblclick',e=>{if(pick(e.clientX,e.clientY))return;free();zoom(.6,e.clientX,e.clientY)});
@@ -232,7 +237,7 @@ function close(k){if(k==='or')return {x:K.CO.X+3.1,y:1.5,z:K.CO.Z+1.9,az:cur.az+
 let before=null,openT=-1e4;
 OFF.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-iso]');if(!t||lost||!TAGK[t.dataset.iso]||!BODY.classList.contains('iso-on')||performance.now()-openT<1500)return;openT=performance.now();desk=t.dataset.iso;setSpin(false);before={...to,v:view};used();start(close(desk),780)},true);
 let wasOn=BODY.classList.contains('iso-on');
-new MutationObserver(()=>{const on=BODY.classList.contains('iso-on');if(!on&&BODY.dataset.desk)desk=orGo?'or':BODY.dataset.desk;if(on)orGo=false;if(on===wasOn)return;wasOn=on;
+new MutationObserver(()=>{const on=BODY.classList.contains('iso-on');if(!on&&BODY.dataset.desk)desk=orGo?'or':BODY.dataset.desk;if(on)orGo=false;if(on===wasOn)return;wasOn=on;reset();
   if(on){size();if(desk&&TAGK[desk]){Object.assign(cur,close(desk));Object.assign(to,cur);const b=before;setTimeout(()=>{if(!BODY.classList.contains('iso-on')||P.size)return;if(b&&!b.v){const {v,...q}=b;start(q,1000)}else goView(b&&b.v||lastRoom,false,1000)},300)}else goView(lastRoom,true);wake()}}).observe(BODY,{attributes:true,attributeFilter:['class','data-desk']});
 
 /* ---------- kích thước ---------- */
@@ -278,7 +283,7 @@ function tags(dt){const far=cur.d*Math.min(1,1),pxu=H/(2*far*Math.tan(FOV*Math.P
     m.tag.style.visibility=off?'hidden':'';if(off){m.tx=null;continue}const tk=(tiny?1:pxu<26?2:3)+(m.hvT?10:0);if(!m.tw||m.tn!==tk){m.tw=m.tag.offsetWidth;m.th=m.tag.offsetHeight;m.tn=tk}L.push({m,x,y,z:tmp.z,w:m.tw,h:m.th})}
   L.sort((a,b)=>a.z-b.z);for(let i=1;i<L.length;i++)for(let r=0;r<4;r++){let hit=false;for(let j=0;j<i;j++){const a=L[i],b=L[j],ox=(a.w+b.w)/2-Math.abs(a.x-b.x),oy=a.y>b.y?b.y-(a.y-a.h):a.y-(b.y-b.h);if(ox>2&&oy>1&&a.y-a.h<b.y&&b.y-b.h<a.y){a.y=b.y-b.h-1;hit=true}}if(!hit)break}
   const s=P.size||fly?.55:.35;L.forEach((l,i)=>{const m=l.m;if(m.tx===null){m.tx=l.x;m.ty=l.y;m.oy=l.y}m.tx=l.x;const dy=l.y-m.ty;m.ty=Math.abs(dy)>60?l.y:m.ty+dy*s;m.tag.style.transform=`translate3d(${m.tx.toFixed(1)}px,${m.ty.toFixed(1)}px,0) translate(-50%,-100%)`;m.tag.style.zIndex=String(m.hvT?99:L.length-i)})}
-document.addEventListener('visibilitychange',wake);
+document.addEventListener('visibilitychange',()=>{reset();wake()});
 /* hệ điều hành ngắt 3D (hay gặp khi app chạy nền lâu): ẩn cảnh, chờ trả lại rồi vẽ tiếp */
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;fail('Cảnh 3D bị ngắt. Bác chọn nhân viên trong danh sách bên dưới, hoặc mở lại cảnh.')});
 cv.addEventListener('webglcontextrestored',()=>{lost=false;say('');box.hidden=false;BODY.classList.add('iso-3d');size();R.shadowMap.needsUpdate=true;last=performance.now();wake()});
