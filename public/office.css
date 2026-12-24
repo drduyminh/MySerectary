@@ -1,4 +1,4 @@
-/* MySerectary: văn phòng 2.5D phong cách game quản lý tươi sáng.
+/* My Serectary: khung sảnh và các bàn, phong cách game quản lý tươi sáng.
    Giao diện Tab cũ (đầu trang, thanh Tab, nền hoa) được ẩn hoàn toàn; app.js vẫn chạy bên dưới. */
 :root{--g:"Baloo 2","Be Vietnam Pro",system-ui,sans-serif;--blue:#2f7de0;--blueD:#1d56a8;--navy:#173a6b;--lime1:#c4f25a;--lime2:#7cc21e;--limeD:#4c8a0f;--sun:#ffd23f;--sunD:#e0a91a}
 body>header{display:none!important}
@@ -45,33 +45,9 @@ body.iso-on>main,body.iso-on #isoBar{display:none}
 #isoTools .hb{width:52px;height:52px;-webkit-backdrop-filter:none;backdrop-filter:none}
 
 .isoStage{position:relative;max-width:1180px;margin:-6px auto 0;padding:0 max(1vw,4px)}
-.isoScene{position:relative;width:100%}
-.isoScene svg{display:block;width:100%;height:auto;overflow:visible}
-.isoHint{text-align:center;font-family:var(--g);font-weight:700;font-size:15px;color:#2b5a8a;margin:-4px 0 0}
 
-/* bàn */
-.isoDesk{cursor:pointer;outline:none}
-.isoDesk .lift{transition:transform .22s cubic-bezier(.3,.7,.4,1.5)}
-.isoDesk:hover .lift,.isoDesk:focus-visible .lift{transform:translateY(-8px)}
-.isoDesk .rug{transition:filter .2s}
-.isoDesk:hover .rug,.isoDesk:focus-visible .rug{filter:brightness(1.08) saturate(1.3)}
-.isoDesk .head{animation:isoBob 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
-.isoDesk:nth-of-type(2n) .head{animation-duration:3.4s;animation-delay:-1.2s}
-.isoDesk:nth-of-type(3n) .head{animation-name:isoTilt;animation-duration:4s}
-.isoDesk .arm{animation:isoType .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}
-.isoDesk .arm.r{animation-delay:-.25s}
-.isoDesk:nth-of-type(4n) .arm{animation-duration:.7s}
-.isoDesk .scr{animation:isoScr 3s linear infinite}
-@keyframes isoBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.2px)}}
-@keyframes isoTilt{0%,100%{transform:rotate(0)}30%{transform:rotate(-6deg)}60%{transform:rotate(4deg)}}
-@keyframes isoType{from{transform:translateY(0)}to{transform:translateY(-2.5px)}}
-@keyframes isoScr{0%,100%{opacity:1}50%{opacity:.5}}
-.isoOrb{animation:isoOrb 2.2s ease-in-out infinite}
-@keyframes isoOrb{0%,100%{opacity:.7}50%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.isoDesk .head,.isoDesk .arm,.isoDesk .scr,.isoOrb{animation:none}.isoDesk .lift{transition:none}}
 
-/* bảng tên trên sơ đồ */
-.isoTags{position:absolute;inset:0;pointer-events:none}
+/* bảng tên trên cảnh 3D */
 .isoTag{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;border:0;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;padding:0}
 .isoTag .pl{display:flex;align-items:center;gap:6px;white-space:nowrap;background:#fff;color:#173a6b;border-radius:999px;padding:3px 12px 3px 3px;border:3px solid var(--tc,#2f7de0);box-shadow:0 3px 0 rgba(0,0,0,.18),0 6px 12px rgba(0,30,60,.2);font-family:var(--g);font-size:14px;font-weight:800;line-height:1.1;transition:transform .18s cubic-bezier(.3,.7,.4,1.6)}
 .isoTag .pl i{width:24px;height:24px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
@@ -101,10 +77,8 @@ body.iso-on>main,body.iso-on #isoBar{display:none}
 .isoCard em:empty{display:none}
 
 /* ---------- hiệu ứng zoom ---------- */
-.isoScene svg{transition:transform .7s cubic-bezier(.55,.05,.35,1)}
-.isoTags,.isoTop,.isoList,.isoHint{transition:opacity .35s}
-body.iso-zoom .isoTags,body.iso-zoom .isoTop,body.iso-zoom .isoList,body.iso-zoom .isoHint{opacity:0;pointer-events:none}
-body.iso-zoom .isoDesk:not(.zt){opacity:.35;transition:opacity .5s}
+.isoTop,.isoList{transition:opacity .35s}
+body.iso-zoom .isoTop,body.iso-zoom .isoList{opacity:0;pointer-events:none}
 #isoFade{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 40%,#bdf0fb,#5cc6e4);transition:opacity .32s ease}
 #isoFade.on{opacity:1}
 body:not(.iso-on) main>section:not([hidden])>*,body:not(.iso-on) main>section:not([hidden])>div>.panel,body:not(.iso-on) #foot{animation:gPop .55s cubic-bezier(.2,.9,.3,1.25) both}
@@ -113,7 +87,7 @@ body:not(.iso-on) main>section>*:nth-child(3){animation-delay:.14s}
 body:not(.iso-on) main>section>*:nth-child(4){animation-delay:.2s}
 body:not(.iso-on) main>section>*:nth-child(n+5){animation-delay:.26s}
 @keyframes gPop{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.isoScene svg{transition:none}#isoFade{transition:none}body:not(.iso-on) main *{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#isoFade{transition:none}body:not(.iso-on) main *{animation:none!important}}
 
 /* ---------- PHÒNG LÀM VIỆC (khi zoom vào một bàn) ---------- */
 body:not(.iso-on){
@@ -221,26 +195,8 @@ body.iso-sheet #isoScrim{opacity:1;pointer-events:auto}
   body:not(.iso-on) .panel h2{font-size:20px}
 }
 @media (max-width:700px){.isoTop #isoTools{position:static;flex-direction:row;gap:10px}.isoTop #isoTools .hb{width:44px;height:44px}}
-/* hai phòng: chuyên môn và chức năng */
-.isoRooms{display:flex;justify-content:center;gap:12px;margin:4px auto 10px;padding:0 12px;position:relative;z-index:2}
-.isoRooms button{--rc:#2f7de0;font-family:var(--g);border:3px solid #fff;border-radius:999px;padding:7px 20px 6px;cursor:pointer;background:linear-gradient(180deg,#ffffff,#e4eefb);color:#28466e;box-shadow:0 4px 0 rgba(20,60,120,.35),0 6px 12px rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;line-height:1.05;transition:transform .15s,background .2s}
-.isoRooms button b{font-size:17px;font-weight:800}
-.isoRooms button small{font-size:12px;font-weight:600;opacity:.8}
-.isoRooms button:hover{transform:translateY(-2px)}
-.isoRooms button[aria-selected="true"]{background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 70%,#fff),var(--rc));color:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--rc) 60%,#000),0 0 0 3px #ffd23f,0 8px 16px rgba(0,0,0,.18);text-shadow:0 1px 0 rgba(0,0,0,.25)}
-.isoRooms button:focus-visible{outline:3px solid #ffd23f;outline-offset:3px}
-.isoRoom{position:relative;display:none}
-.isoRoom.on{display:block}
-.isoRoom.slideL{animation:isoSlL .45s cubic-bezier(.2,.8,.3,1)}
-.isoRoom.slideR{animation:isoSlR .45s cubic-bezier(.2,.8,.3,1)}
-@keyframes isoSlL{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
-@keyframes isoSlR{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
-body.iso-zoom .isoRooms{opacity:0;pointer-events:none}
-.isoRooms{transition:opacity .35s}
 .isoGh{grid-column:1/-1;margin:6px 0 -2px;font-family:var(--g);font-size:18px;font-weight:800;color:#fff;display:flex;align-items:center;gap:8px;text-shadow:0 2px 0 rgba(0,0,0,.2)}
 .isoGh::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--rc);border:3px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.2)}
-@media (prefers-reduced-motion:reduce){.isoRoom.slideL,.isoRoom.slideR{animation:none}}
-@media (max-width:700px){.isoRooms{gap:8px}.isoRooms button{padding:6px 14px 5px}.isoRooms button b{font-size:15px}}
 /* thẻ nhân viên kiểu "chọn chuyên gia": chân dung 3D trên nền màu */
 .isoGrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 .isoCard{position:relative;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;min-height:0;border-radius:20px;background:#fff;box-shadow:0 0 0 3px #fff,0 5px 0 3px #1a4c93,0 10px 18px rgba(0,0,0,.18)}
@@ -260,20 +216,8 @@ body.iso-zoom .isoRooms{opacity:0;pointer-events:none}
 .isoCard .av::after{z-index:1}
 #isoWho .av{position:relative;background:#fff}
 #isoWho .av img.pimg{position:absolute;top:6%;left:50%;height:330%;width:auto;transform:translateX(calc(var(--hx)*-100%))}
-.isoDesk image.head{animation-name:isoBob}
-/* bản đồ theo file thiết kế: thẻ tên gọn, chỉ hiện tên */
-.isoMap .isoTag small{display:none}
-.isoMap .isoTag .pl{padding-top:3px;padding-bottom:3px}
-@media (max-width:700px){.isoMap .isoTag{transform:translate(-50%,-100%) scale(.82);transform-origin:50% 100%}}
-/* thẻ tên trên sơ đồ: icon + tên, giống thiết kế */
+/* thẻ tên: icon + tên */
 .isoTag .pl small{display:none}
-/* nền phòng là ảnh: giới hạn kích thước để thấy trọn phòng trên máy tính */
-.isoRoom{width:min(100%,calc((100vh - 150px)*1.09),900px);margin:0 auto}
-/* nền phòng kèm cảnh vật: mờ dần ở mép, thẻ tên gọn hơn */
-.isoRoom{width:min(100%,calc((100vh - 150px)*1.26),980px)}
-.isoRoom>svg{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 7%,#000 93%,transparent),linear-gradient(to right,transparent,#000 5%,#000 95%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,transparent,#000 7%,#000 93%,transparent),linear-gradient(to right,transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
-.isoRoom .isoTag{transform:translate(-50%,-100%) scale(.85);transform-origin:50% 100%}
-@media (max-width:700px){.isoRoom .isoTag{transform:translate(-50%,-100%) scale(.72)}.isoRoom .isoTag .pl{font-size:12px}}
 
 /* nút ngày gom 3 nút xanh (17/12) */
 .isoHead{position:relative}
@@ -304,7 +248,6 @@ body.iso-menu .isoHead #isoTools .hb:nth-child(2){transition-delay:.04s}body.iso
 .isoTop #stats .st.zero{background:linear-gradient(180deg,#fff,#eef3f9);color:#7d93b0}.isoTop #stats .st.zero b{color:#8aa0bb}.isoTop #stats .st.zero .ic{background:#b9c8da}
 .isoTop #stats .st.b:not(.zero){background:linear-gradient(180deg,#fff2f3,#ffd9dd);border-color:#fff}.isoTop #stats .st.b:not(.zero) b{color:#c62839}
 .isoTop #stats button.st:hover{transform:translateY(-2px)}.isoTop #stats button.st:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(20,60,120,.22)}
-.isoRooms{margin-top:14px}
 @media (max-width:700px){
  .isoTop{gap:14px}
  .isoTop #stats{flex:1 1 100%;max-width:none;gap:10px}
@@ -312,7 +255,6 @@ body.iso-menu .isoHead #isoTools .hb:nth-child(2){transition-delay:.04s}body.iso
  .isoTop #stats .st{padding:7px 1px 6px;border-radius:15px;border-width:2px}
  .isoTop #stats .st .ic{width:26px;height:26px}.isoTop #stats .st .ic svg{width:14px;height:14px}
  .isoTop #stats .st b{font-size:19px}.isoTop #stats .st span{font-size:10.5px}
- .isoRooms{margin-top:16px}
 }
 
 /* nút ngày hiện ảnh đại diện Google khi đã đăng nhập (17/12) */
@@ -320,6 +262,5 @@ body.iso-menu .isoHead #isoTools .hb:nth-child(2){transition-delay:.04s}body.iso
 .isoDay.av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 
 /* ---------- sân bóng đá và tab Thể thao ---------- */
-@media (max-width:560px){.isoRooms{gap:6px;padding:0 6px}.isoRooms button{padding:5px 11px 4px}.isoRooms button b{font-size:14px}.isoRooms button small{font-size:11px}.isoRooms .rp{display:none}}
 #isoWho .av.pg{align-items:center;background:#fff!important;color:var(--dc,#e0673a)}
 #isoWho .av.pg svg{width:66%;height:66%}

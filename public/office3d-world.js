@@ -1,4 +1,4 @@
-/* MySerectary: thế giới 3D của văn phòng (hai phòng, sân bóng đá và khuôn viên, dựng theo ảnh 2.5D).
+/* MySerectary: thế giới 3D của văn phòng (hai phòng, sân bóng đá và khuôn viên).
    Chỉ dựng hình, không biết gì về app. office3d.js gọi window.__i3World(THREE) rồi lo điều khiển. */
 (function(){
 'use strict';
@@ -137,7 +137,7 @@ function monitor(x,y,z,ry,tex,w){w=w||.86;const h=w*.62;S.at(x,y,z,ry,()=>{bx(S,
   const p=local(x,y,z,ry,0,.17+h/2,-.034);panel(w*.92,h*.88,tex,p[0],p[1],p[2],ry+Math.PI,{lit:false})}
 function paper(x,y,z,ry,n){for(let i=0;i<(n||3);i++)raw(S,.3,.012,.4,i%2?'#f3efe2':'#ffffff',x,y+i*.013,z,{r:[0,ry+i*.08,0]})}
 /* ====================================================================
-   KHUÔN VIÊN BỆNH VIỆN: dựng theo đúng hai ảnh 2.5D staff/room2_cm.webp và room2_cn.webp.
+   KHUÔN VIÊN BỆNH VIỆN: dựng theo hai ảnh phòng mẫu ban đầu.
    Toạ độ trong phòng: gốc ở góc trong cùng, x chạy dọc tường phải, z chạy dọc tường trái, 1 đơn vị = 74 px ảnh gốc.
    ==================================================================== */
 const FY=.42,CM={X:-16.5,Z:-4.3,LX:6.5,LZ:8.7},CN={X:6.2,Z:-4.9,LX:7.35,LZ:9.85},WH=3.45;
@@ -177,7 +177,7 @@ const PARK=[[-15.6,-13.6],[-5.4,-13.6],[-5.4,-8.9],[-15.6,-8.9]];
   for(const R of [CM,CN])for(let i=7;i>0;i--){g.globalAlpha=.055;g.fillStyle='#2e4a1e';rrect(g,X(R.X-.5-i*.1),Z(R.Z-.5-i*.1),(R.LX+1+i*.2)*PK,(R.LZ+1+i*.2)*PK,20);g.fill()}g.globalAlpha=1;
  });
  const gm=new T.MeshLambertMaterial({map:tex}),m=new T.Mesh(new T.PlaneGeometry(48,32),gm);m.rotation.x=-Math.PI/2;m.position.set(-1,0,0);m.receiveShadow=true;scene.add(m);
- // đồng cỏ xa, tan dần vào nền trời như mép ảnh 2.5D
+ // đồng cỏ xa, tan dần vào nền trời ở mép cảnh
  const rg=new T.RingGeometry(.1,60,64,24),P=rg.attributes.position,C=[],a=col(G1);for(let i=0;i<P.count;i++){const d=Math.hypot(P.getX(i)/1.25,P.getY(i));C.push(a.r,a.g,a.b,1-Math.min(1,Math.max(0,(d-26)/13)))}rg.setAttribute('color',new T.Float32BufferAttribute(C,4));
  const fm=new T.Mesh(rg,new T.MeshLambertMaterial({vertexColors:true,transparent:true,depthWrite:false}));fm.rotation.x=-Math.PI/2;fm.position.set(-1,-.02,0);fm.receiveShadow=true;fm.renderOrder=-3;scene.add(fm);
 }

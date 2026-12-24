@@ -219,7 +219,7 @@ await t('tệp tĩnh MySerectary: sport.js, office.js, office3d.js nạp sau app
   for (const f of ['sport.js', 'bantin.js', 'office.js', 'office.css', 'office3d.js', 'office3d.css', 'office3d-world.js', 'three-0.160.0.min.js']) {
     assert.equal((await fetch(base + '/' + f)).status, 200, f);
   }
-  const img = await fetch(base + '/staff/room2_cm.webp'); assert.equal(img.status, 200);
+  const img = await fetch(base + '/staff/nckh.webp'); assert.equal(img.status, 200);
   assert.equal(img.headers.get('content-type'), 'image/webp');
 });
 
