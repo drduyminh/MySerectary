@@ -41,7 +41,7 @@ function fail(t){BODY.classList.remove('iso-3d');box.hidden=true;say(t,true)}
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.appendChild(s)});
 async function open3d(){
   if(W3)return;say('Đang mở cảnh 3D…');
-  try{loading=loading||(async()=>{if(!window.THREE)await script('three-0.160.0.min.js');if(!window.__i3Shade)await script('office3d-hq.js');if(!window.__i3World)await script('office3d-world.js');if(document.fonts&&document.fonts.load)await Promise.race([Promise.all([document.fonts.load('800 40px "Baloo 2"','Phòng chuyên môn'),document.fonts.load('700 40px "Baloo 2"','nhân viên')]).catch(()=>{}),new Promise(r=>setTimeout(r,1800))])})();
+  try{loading=loading||(async()=>{if(!window.THREE)await script('three-0.160.0.min.js');if(!window.__i3Shade)await script('office3d-hq.js');if(!window.__i3Mdl)await script('office3d-models.js').catch(()=>{});await window.__i3Unzip();if(!window.__i3World)await script('office3d-world.js');if(document.fonts&&document.fonts.load)await Promise.race([Promise.all([document.fonts.load('800 40px "Baloo 2"','Phòng chuyên môn'),document.fonts.load('700 40px "Baloo 2"','nhân viên')]).catch(()=>{}),new Promise(r=>setTimeout(r,1800))])})();
     await loading;await new Promise(r=>setTimeout(r,30));
     box.hidden=false;BODY.classList.add('iso-3d');W3=build(window.THREE);W3.resume();say('')}
   catch(e){console.error('3D:',e);loading=null;W3=null;fail('Máy này chưa mở được cảnh 3D. Bác chọn nhân viên trong danh sách bên dưới.')}
@@ -62,7 +62,7 @@ const cam=new T.PerspectiveCamera(20,1,6,300);const PP=window.__i3Render(T,R,sce
 const V=(x,y,z)=>new T.Vector3(x,y,z),HR=.46;
 const face=(x,y)=>HR*.95*Math.sqrt(Math.max(0,1-(x/HR)*(x/HR)-(y/(HR*.96))*(y/(HR*.96))));
 function person(k,extra){
-  const p=extra||PEOPLE[k],HS=new Set([light(p.hair,.05),dark(p.hair,.1),dark(p.hair,.2),p.hair]),g=new T.Group(),sk=[p.skin,mix(p.skin,'#d98a6a',.28)],SK=new Set([...sk,mix(p.skin,sk[1],.7),mix(sk[0],'#ff7f76',p.f?.5:.3),mix(sk[0],sk[1],.75)]),PL=new Set(['#2f3647','#5a6172','#8a93a6','#3b4150',p.shoe,p.glass&&p.glass[0],p.clip]),part=(f,def)=>{const b=new Batch();b.mk=c=>{const x=Array.isArray(c)?c[0]:c;return def!==undefined?def:SK.has(x)?6:HS.has(x)?7:x==='#c8d2dd'||x==='#f2bd34'?1:PL.has(x)?0:4};f(b);const m=b.mesh(MAT.skin,true,true);return m};
+  const p=extra||PEOPLE[k],HS=new Set([light(p.hair,.05),dark(p.hair,.1),dark(p.hair,.2),p.hair]),g=new T.Group(),sk=[p.skin,mix(p.skin,'#d98a6a',.28)],SK=new Set([...sk,mix(p.skin,sk[1],.7),mix(sk[0],'#ff7f76',p.f?.5:.3),mix(sk[0],sk[1],.75)]),PL=new Set(['#2f3647','#5a6172','#8a93a6','#3b4150',p.shoe,p.glass&&p.glass[0],p.clip]),part=(f,def,nm)=>{const md=nm&&K.model(k+'.'+nm);if(md){const m=new T.Mesh(md,MAT.skin);m.castShadow=m.receiveShadow=true;return m}const b=new Batch();b.mk=c=>{const x=Array.isArray(c)?c[0]:c;return def!==undefined?def:SK.has(x)?6:HS.has(x)?7:x==='#c8d2dd'||x==='#f2bd34'?1:PL.has(x)?0:4};f(b);const m=b.mesh(MAT.skin,true,true);return m};
   const coat=p.top==='coat',fat=p.fat===true||p.fat===1?1:p.fat||0,bw=1+fat*.42,c=coat?'#f6f5fb':p.c,c0=coat?'#cfcde0':dark(p.c,.28),sy=p.sit?.06:0,hip=.56+sy;
   const body=part(b=>{
     // chân
@@ -83,13 +83,13 @@ function person(k,extra){
     if(p.top==='blazer'){patch(.17,.3,'#fffdf8',0,.99,0);for(const s of [-1,1]){b.add(rbox(.08,.3,.035,.015),light(p.c,.15),s*.125,.97+sy,z(.97,.1)+.008,{r:[-.16,s*.35,s*.32]});b.add(K.sph(8,6),p.bow,s*.07,1.07+sy,z(1.05,0)+.045,{s:[.07,.045,.035],r:[0,0,s*.35]});limb(b,[0,1.05+sy,z(1.02,0)+.04],[s*.05,.92+sy,z(.92,0)+.035],.022,p.bow)}ball(b,.032,dark(p.bow,.1),0,1.07+sy,z(1.05,0)+.06);ball(b,.022,p.trim,0,.76+sy,z(.76,0)+.012)}
     if(p.steth){const t='#2f3647';for(const s of [-1,1])limb(b,[s*.13,1.17+sy,.02],[s*.15,.93+sy,z(.93,.15)+.03],.02,t);b.add(tor(.13,.02,3.1416,6,14),t,0,1.17+sy,.02,{r:[-1.571,0,0]});ball(b,.05,'#c8d2dd',.16,.86+sy,z(.86,.16)+.04)}
     b.add(cyl(.09,.1,.12,10),sk[1],0,1.17+sy,0);
-  });
+  },undefined,'body');
   // tay: xoay quanh vai
   const slv=coat?['#f6f5fb','#d5d3e4']:[p.c,c0],sho=[.275*bw-.02,1.03+sy,0],short=p.top==='scrub'||p.top==='tunic'&&k!=='cal',hand=p.glove||sk[0];
   const arm=(s,e,h,extra)=>{const m=part(b=>{const E=V(e[0]*s-s*sho[0],e[1]+sy-sho[1],e[2]),H=V(h[0]*s-s*sho[0],h[1]+sy-sho[1],h[2]);
       ball(b,.1,slv[0],0,-.01,0);limb(b,[0,0,0],[E.x,E.y,E.z],.088,slv);limb(b,[E.x,E.y,E.z],[H.x,H.y,H.z],short?.062:.078,short?sk:slv);
       if(short)b.add(cyl(.1,.1,.05,12),p.trim||slv[1],E.x*.92,E.y*.92,E.z*.92,{q:new T.Quaternion().setFromUnitVectors(V(0,1,0),E.clone().normalize())});
-      ball(b,.082,hand,H.x,H.y,H.z+.03,{s:[.075,.07,.095]});if(extra)extra(b,H)});m.position.set(s*sho[0],sho[1],sho[2]);return m};
+      ball(b,.082,hand,H.x,H.y,H.z+.03,{s:[.075,.07,.095]});if(extra)extra(b,H)},undefined,s<0?'aL':'aR');m.position.set(s*sho[0],sho[1],sho[2]);return m};
   let aL,aR;                       // aR ở phía +x (tay trái của nhân vật)
   if(p.pose==='type'){aL=arm(-1,[.36*bw,.82,.12],[.17,.88,.5]);aR=arm(1,[.36*bw,.82,.12],[.17,.88,.5])}
   else if(p.pose==='operate'){aL=arm(-1,[.38,.84,.2],[.13,.86,.56]);aR=arm(1,[.38,.84,.2],[.13,.86,.56])}
@@ -118,7 +118,7 @@ function person(k,extra){
       if(p.hs==='braid'){lock(-.14,.36,.22,[.33,.14,.18],[.4,.2,.34]);lock(.24,.31,.22,[.22,.15,.16],[.35,-.3,-.6]);for(const s of [-1,1])lock(s*.43,.02,.02,[.09,.24,.16]);for(let i=0;i<7;i++){const t=i/6;lock(-.38-.02*Math.sin(t*3),-.22-t*.56,.1+.2*Math.sin(t*2.2),[.115-.035*t,.085,.105-.03*t],[0,0,i%2?.35:-.35])}for(const s of [-1,1])b.add(K.sph(8,6),p.c,-.36+s*.075,cy-.64,.36,{s:[.085,.055,.04],r:[0,0,s*.4]});lock(-.36,-.83,.26,[.06,.1,.06])}
       if(p.hs==='pony'){lock(-.16,.36,.22,[.32,.14,.19],[.42,.25,.35]);lock(.24,.31,.22,[.22,.15,.16],[.35,-.3,-.6]);for(const s of [-1,1])lock(s*.43,.0,.04,[.08,.22,.13]);b.add(tor(.1,.045,0,6,14),'#c99a94',0,cy+.5,-.3,{r:[.75,0,0]});lock(0,.6,-.42,[.2,.18,.22],[.5,0,0]);lock(.04,.36,-.62,[.2,.3,.18],[-.3,0,.1]);lock(.07,.02,-.66,[.18,.27,.16],[.1,0,.15]);lock(.03,-.26,-.58,[.12,.2,.12],[.5,0,-.2])}}
     if(p.headset){b.add(tor(HR*1.14,.035,3.1416,7,24),'#5a6172',0,cy+.06,-.04,{r:[-.1,0,0]});for(const s of [-1,1]){b.add(cyl(.13,.13,.09,16),'#5a6172',s*HR*1.1,cy-.02,0,{r:[0,0,1.571]});b.add(cyl(.09,.09,.1,16),'#8a93a6',s*HR*1.11,cy-.02,0,{r:[0,0,1.571]})}limb(b,[HR*1.08,cy-.1,.04],[.2,cy-.27,.42],.016,'#5a6172');ball(b,.04,'#3b4150',.18,cy-.27,.43)}
-  });
+  },undefined,'head');
   const eyes=part(b=>{b.mk=()=>8;for(const s of [-1,1]){const x=s*.165,z=face(x,0);b.add(K.sph(14,10),'#ffffff',x,0,z-.012,{s:[.088,.108,.032],r:[0,s*.36,0],k:.96});b.add(K.sph(12,9),['#4a2c1c','#8a5a36'],x*.97,-.008,z+.006,{s:[.066,.084,.026],r:[0,s*.3,0]});b.add(K.sph(10,8),'#120c10',x*.97,-.006,z+.02,{s:[.036,.048,.016],r:[0,s*.3,0]});ball(b,.021,'#ffffff',x*.97+.024,.034,z+.034,{k:1});
     b.add(tor(.09,.015,2.6,5,12),'#2a1a18',x,-.008,z+.012,{r:[.0,s*.36,.27],s:[1,1.16,1],k:1});if(p.f)limb(b,[x+s*.075,.05,z+.0],[x+s*.118,.092,z-.035],.012,'#2a1a18')}});
   eyes.position.y=cy;eyes.castShadow=false;head.add(H,eyes);g.add(body,aL,aR,head);

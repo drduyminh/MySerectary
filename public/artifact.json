@@ -1,6 +1,6 @@
 {
-  "version": "1798152677-40cb",
-  "syncedAt": "2026-12-24T23:18:02.080Z",
+  "version": "1798156961-a51a",
+  "syncedAt": "2026-12-25T00:02:54.543Z",
   "files": [
     "app.css",
     "app.js",
@@ -10,6 +10,7 @@
     "office.css",
     "office.js",
     "office3d-hq.js",
+    "office3d-models.js",
     "office3d-world.js",
     "office3d.css",
     "office3d.js",

@@ -16,7 +16,7 @@ float vn(vec3 p){vec3 i=floor(p),f=fract(p);return textureLod(nT,(i+f*f*(3.-2.*f
 float fb(vec3 p){return vn(p)*.55+vn(p*2.1+7.)*.3+vn(p*4.3+3.)*.15;}
 `;
 /* đang vẽ hình phản chiếu trên sàn thì bóng đổ chỉ cần một lần đọc */
-const LOW={value:0};
+const LOW={value:0},GS={value:null};
 /* loại chất liệu: 0 sơn/nhựa, 1 kim loại, 2 gỗ, 3 đá/vữa, 4 vải, 5 lá, 6 da, 7 tóc, 8 mắt, 9 nước */
 const KIND={};const put=(k,s)=>s.split(' ').forEach(c=>KIND['#'+c]=k);
 put(1,'b9c4d0 7d8998 9aa3ad d4d9df c9d1da c3ccd6 c8d2dd 8a93a0 b9c2cc 4a5360 3f4753 454d5a aab6c3 5f7d63 46604a');
@@ -27,7 +27,28 @@ put(9,'6fc7ee 8fd8f4');
 window.__i3Kind=c=>{const x=Array.isArray(c)?c[0]:c;return x&&KIND[x]||0};
 window.__i3KindPut=(k,L)=>L.forEach(c=>KIND[c]=k);
 
+/* mô hình dựng trong Blender (office3d-models.js): giải nén một lần rồi đổi thành hình của Three.js.
+   Máy không giải nén được thì __i3Geo trả về null và cảnh tự dựng bằng khối cơ bản như trước. */
+let RAW=null;
+window.__i3Unzip=async()=>{const D=window.__i3Mdl;if(RAW||!D||!window.DecompressionStream)return;
+ try{const s=atob(D.z),b=new Uint8Array(s.length);for(let i=0;i<b.length;i++)b[i]=s.charCodeAt(i);RAW=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());D.z=''}catch(e){console.warn('3D model:',e)}};
+window.__i3Geo=(T,k)=>{const m=RAW&&window.__i3Mdl.m[k];if(!m)return null;let [o,n,c]=m;
+ const u16=q=>{const a=new Uint16Array(q);for(let i=0;i<q;i++)a[i]=RAW[o+i]|RAW[o+q+i]<<8;o+=q*2;return a};
+ const q=u16(n*3),d=u16(c),P=new Float32Array(n*3),N=new Int8Array(n*4);let v=0;
+ for(let a=0;a<3;a++){v=0;for(let i=0;i<n;i++){v=v+q[a*n+i]&65535;P[i*3+a]=m[3+a]+v/4095*m[6+a]}}
+ v=0;for(let i=0;i<c;i++)d[i]=v=v+d[i]&65535;
+ for(let a=0;a<3;a++)for(let i=0;i<n;i++)N[i*4+a]=RAW[o++];
+ const F=new Float32Array(n*3);for(let a=0;a<3;a++){v=0;for(let i=0;i<n;i++){v=v+RAW[o++]&255;F[i*3+a]=v*v/65025}}
+ const M=new Float32Array(n);for(let i=0;i<n;i++)M[i]=RAW[o++];
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,4,true));g.setAttribute('color',new T.BufferAttribute(F,3));g.setAttribute('mt',new T.BufferAttribute(M,1));g.setIndex(new T.BufferAttribute(d,1));return g};
+
+/* ánh sáng nướng sẵn theo từng đỉnh; gọi không tham số để hỏi có dữ liệu hay không */
+window.__i3Bake=(k,n)=>{if(!k)return !!RAW||!!window.__i3Dump;const b=RAW&&window.__i3Mdl.b&&window.__i3Mdl.b[k];if(!b||b[1]!==n)return null;let o=b[0];const a=new Uint8Array(n*4),hid=a.hid=new Uint8Array(n),rd=(j,c,q)=>{let v=0;for(let i=0;i<n;i++){v=v+RAW[o++]&63;a[i*c+j]=(v&31)*255/q;if(v>31)hid[i]=1}};
+ rd(0,b[2]?1:4,31);if(b[2])return a;
+ for(let j=0;j<3;j++)rd(j+1,4,15);return a};
+
 window.__i3Shade=function(T){
+ GS.value=new T.Color(0,0,0);
  /* bóng đổ: chân vật thì sắc, ra xa thì nhoè dần như ngoài đời */
  const C=T.ShaderChunk,nd=new Uint8Array(32768);{let s=7;for(let i=0;i<32768;i++){s=(s*1103515245+12345)&0x7fffffff;nd[i]=s>>16&255}}
  const nT=new T.Data3DTexture(nd,32,32,32);nT.format=T.RedFormat;nT.type=T.UnsignedByteType;nT.wrapS=nT.wrapT=nT.wrapR=T.RepeatWrapping;nT.minFilter=nT.magFilter=T.LinearFilter;nT.unpackAlignment=1;nT.needsUpdate=true;const NT={value:nT};
@@ -68,7 +89,12 @@ window.__i3Shade=function(T){
   .replace('#include <opaque_fragment>',`{float nv=saturate(dot(normal,normalize(vViewPosition)));outgoingLight+=aSheen*pow(1.-nv,2.6)*(reflectedLight.indirectDiffuse+reflectedLight.directDiffuse*.55+.02)*1.5;outgoingLight+=aK*diffuseColor.rgb*vec3(.10,.028,.016);outgoingLight=min(outgoingLight,vec3(5.));}
   #include <opaque_fragment>`)};
   m.customProgramCacheKey=()=>'aaa-'+key;return m};
- return {PBR};
+ /* ánh sáng nướng sẵn: trời bị che bao nhiêu thì bớt ánh sáng môi trường bấy nhiêu, cộng thêm nắng dội. Vật không có gi thì như cũ */
+ const GI=(m,key)=>{const old=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{if(old)old.call(m,s,r);s.uniforms.uGS=GS;
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 gi;varying float vGI;varying vec3 vGS;').replace('#include <begin_vertex>','#include <begin_vertex>\nvGI=1.;vGS=vec3(0.);if(gi.w<.999){vGI=1.-gi.x;vGS=gi.yzw;}');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uGS;varying float vGI;varying vec3 vGS;').replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=vGI;reflectedLight.indirectDiffuse+=vGS*vGS*uGS*diffuseColor.rgb;reflectedLight.indirectSpecular*=smoothstep(0.,.75,vGI);')};
+  m.customProgramCacheKey=()=>'gi-'+key;return m};
+ return {PBR,GI};
 };
 
 window.__i3Render=function(T,R,scene,cam,K){
@@ -91,7 +117,7 @@ window.__i3Render=function(T,R,scene,cam,K){
   dusk:{a:'#5b6cb8',b:'#f9bd94',g:'#6b5f4c',s:'#ff9a4a',k:.82,sun:4.3,sc:'#ffc496',hemi:.1,env:1.15,ex:1.18,tint:[1.02,1.0,.98],sat:1.0,bloom:.85,haze:'#f7b98a',lamp:1.1},
   night:{a:'#0c1838',b:'#27406f',g:'#10182a',s:'#9fc0ff',k:.62,sun:.95,sc:'#8fb0ff',hemi:.18,env:1.3,ex:1.22,tint:[1.0,1.0,1.02],sat:.95,bloom:1.25,haze:'#1c2d57',lamp:1.25}};
  let td=TOD.day;
- function tod(n,sun,hemi){td=TOD[n];const u=skyM.uniforms;u.a.value.set(td.a);u.b.value.set(td.b);u.g.value.set(td.g);u.s.value.set(td.s);u.d.value.copy(sun.position);u.k.value=td.k;const e=pm.fromScene(skyS,.015,.1,100);if(env)env.dispose();env=e;scene.environment=e.texture;scene.traverse(o=>{const m=o.material;if(m&&m.isMeshStandardMaterial){if(m.userData.e0===undefined)m.userData.e0=m.envMapIntensity;m.envMapIntensity=m.userData.e0*td.env}});sun.color.set(td.sc);sun.intensity=td.sun;hemi.intensity*=td.hemi;K.lampL.forEach(l=>l.intensity*=td.lamp)}
+ function tod(n,sun,hemi){td=TOD[n];const u=skyM.uniforms;u.a.value.set(td.a);u.b.value.set(td.b);u.g.value.set(td.g);u.s.value.set(td.s);u.d.value.copy(sun.position);u.k.value=td.k;const e=pm.fromScene(skyS,.015,.1,100);if(env)env.dispose();env=e;scene.environment=e.texture;scene.traverse(o=>{const m=o.material;if(m&&m.isMeshStandardMaterial){if(m.userData.e0===undefined)m.userData.e0=m.envMapIntensity;m.envMapIntensity=m.userData.e0*td.env}});sun.color.set(td.sc);sun.intensity=td.sun;GS.value.copy(sun.color).multiplyScalar(td.sun*(n==='day'?.64:.35)/Math.PI);hemi.intensity*=td.hemi;K.lampL.forEach(l=>l.intensity*=td.lamp)}
 
  /* ---------- phản chiếu trên sàn gạch: ba phòng cùng một mặt phẳng ---------- */
  const vc=new T.PerspectiveCamera(),pn=new T.Plane(),q=new T.Vector4(),cp=new T.Vector4(),v0=new T.Vector3(),v1=new T.Vector3();
@@ -103,12 +129,13 @@ window.__i3Render=function(T,R,scene,cam,K){
   const vis=K.REF.hide.map(o=>o.visible);K.REF.hide.forEach(o=>o.visible=false);const au=R.shadowMap.needsUpdate;R.shadowMap.needsUpdate=false;R.setRenderTarget(ref);R.clear();LOW.value=1;R.render(scene,vc);LOW.value=0;R.shadowMap.needsUpdate=au;K.REF.hide.forEach((o,i)=>o.visible=vis[i])}
 
  const LIN='uniform highp sampler2D dep;uniform mat4 ip;vec3 vp(vec2 u){vec4 p=ip*vec4(vec3(u,texture2D(dep,u).x)*2.-1.,1.);return p.xyz/p.w;}\nfloat ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}\n';
- /* AO chạy ở nửa độ phân giải: tâm điểm ảnh rơi đúng ranh giới bốn điểm của ảnh độ sâu, phải bắt về đúng tâm một điểm,
+ /* bóng khối rộng đã nướng sẵn bằng Blender, AO chỉ còn lo chỗ tiếp xúc gần và nhân vật nên dùng ít mẫu hơn.
+    AO chạy ở nửa độ phân giải: tâm điểm ảnh rơi đúng ranh giới bốn điểm của ảnh độ sâu, phải bắt về đúng tâm một điểm,
     nếu không độ sâu và toạ độ lệch nhau theo hàng, bãi cỏ nhìn thấp sẽ hiện sọc ngang */
  const aoM=mat({dep:U(null),ip:U(cam.projectionMatrixInverse),px:U(new T.Vector2()),pr:U(1)},LIN+`uniform vec2 px;uniform float pr;
   void main(){vec2 v=(floor(gl_FragCoord.xy)*2.+.5)*px;vec3 p=vp(v);vec3 a=vp(v+vec2(px.x,0.))-p,a2=p-vp(v-vec2(px.x,0.)),b=vp(v+vec2(0.,px.y))-p,b2=p-vp(v-vec2(0.,px.y));vec3 dx=abs(a.z)<abs(a2.z)?a:a2,dy=abs(b.z)<abs(b2.z)?b:b2;vec3 n=normalize(cross(dx,dy));
-  float th=ign(gl_FragCoord.xy)*6.2832,o=0.,o2=0.;for(int i=0;i<10;i++){float f=(float(i)+.5)/10.;float big=float(i-(i/2)*2);float R0=mix(.28,1.25,big);float an=th+float(i)*2.39996;vec2 u=v+vec2(cos(an),sin(an))*sqrt(f)*R0*pr/-p.z*vec2(px.x/px.y,1.);u=(floor(u/px)+.5)*px;vec3 d=vp(u)-p;float l=length(d);float k=max(0.,dot(n,d)/(l+1e-4)-.14)*smoothstep(R0*1.7,R0*.4,l);if(big>.5)o+=k;else o2+=k;}
-  gl_FragColor=vec4(clamp(1.-o/5.*1.7,0.,1.)*clamp(1.-o2/5.*1.45,0.,1.),-p.z,0.,1.);}`);
+  float th=ign(gl_FragCoord.xy)*6.2832,o=0.,o2=0.;for(int i=0;i<8;i++){float f=(float(i)+.5)/8.;float big=float(i-(i/2)*2);float R0=mix(.28,1.25,big);float an=th+float(i)*2.39996;vec2 u=v+vec2(cos(an),sin(an))*sqrt(f)*R0*pr/-p.z*vec2(px.x/px.y,1.);u=(floor(u/px)+.5)*px;vec3 d=vp(u)-p;float l=length(d);float k=max(0.,dot(n,d)/(l+1e-4)-.14)*smoothstep(R0*1.7,R0*.4,l);if(big>.5)o+=k;else o2+=k;}
+  gl_FragColor=vec4(clamp(1.-o/4.*1.15,0.,1.)*clamp(1.-o2/4.*1.45,0.,1.),-p.z,0.,1.);}`);
  const blM=mat({t:U(null),d:U(new T.Vector2())},`uniform sampler2D t;uniform vec2 d;void main(){vec2 c=texture2D(t,v).xy;float s=c.x,w=1.;for(int i=-4;i<=4;i++){if(i==0)continue;vec2 q=texture2D(t,v+d*float(i)).xy;float k=exp(-float(i*i)*.09)*exp(-abs(q.y-c.y)*5.);s+=q.x*k;w+=k;}gl_FragColor=vec4(s/w,c.y,0.,1.);}`);
  const dnM=mat({t:U(null),px:U(new T.Vector2()),th:U(0)},`uniform sampler2D t;uniform vec2 px;uniform float th;vec3 g(vec2 o){vec3 c=min(texture2D(t,v+o*px).rgb,vec3(9.));if(th>0.){float l=max(c.r,max(c.g,c.b));c*=smoothstep(th,th*2.6,l);}return c;}void main(){vec3 c=g(vec2(0.))*.25+(g(vec2(-1.,-1.))+g(vec2(1.,-1.))+g(vec2(-1.,1.))+g(vec2(1.,1.)))*.125+(g(vec2(-2.,0.))+g(vec2(2.,0.))+g(vec2(0.,-2.))+g(vec2(0.,2.)))*.0625;gl_FragColor=vec4(c,1.);}`);
  const upM=mat({t:U(null),b:U(null),px:U(new T.Vector2())},`uniform sampler2D t,b;uniform vec2 px;void main(){vec3 c=vec3(0.);for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)c+=texture2D(t,v+vec2(x,y)*px).rgb*float((2-abs(x))*(2-abs(y)))/16.;gl_FragColor=vec4(c*.85+texture2D(b,v).rgb,1.);}`);
