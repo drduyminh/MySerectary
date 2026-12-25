@@ -1,11 +1,13 @@
 {
-  "version": "1798156961-a51a",
-  "syncedAt": "2026-12-25T00:02:54.543Z",
+  "version": "1798202801-b51c",
+  "syncedAt": "2026-12-25T12:46:50.363Z",
   "files": [
     "app.css",
     "app.js",
     "avatar.jpg",
     "bantin.js",
+    "canh/2d.webp",
+    "canh/3d.webp",
     "index.html",
     "office.css",
     "office.js",

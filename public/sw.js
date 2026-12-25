@@ -1,8 +1,8 @@
 /* Service worker: cho phép cài app lên màn hình chính và mở được giao diện khi mạng chập chờn.
    Luôn lấy bản mới từ mạng trước (để cập nhật ngay), chỉ dùng bản lưu khi mất mạng.
    Không bao giờ lưu /api/ và /auth/ (dữ liệu cá nhân, đăng nhập). */
-const CACHE = 'mysec-v3';
-const SHELL = ['/', '/index.html', '/app.js', '/app.css', '/runtime.js', '/bantin.js', '/sport.js', '/office.js', '/office.css', '/office3d.js', '/office3d-hq.js', '/office3d-world.js', '/office3d-models.js', '/office3d.css', '/three-0.160.0.min.js', '/pwa.css', '/manifest.webmanifest', '/icon-192.png', '/apple-touch-icon.png'];
+const CACHE = 'mysec-v4';
+const SHELL = ['/', '/index.html', '/app.js', '/app.css', '/runtime.js', '/bantin.js', '/sport.js', '/office.js', '/office.css', '/office3d.js', '/office3d-hq.js', '/office3d-world.js', '/office3d-models.js', '/office3d.css', '/three-0.160.0.min.js', '/canh/2d.webp', '/canh/3d.webp', '/pwa.css', '/manifest.webmanifest', '/icon-192.png', '/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(SHELL.map((u) => c.add(u)))).catch(() => {}).then(() => self.skipWaiting()));

@@ -8,7 +8,7 @@
 
 Repo này dựng theo repo riêng tư `drduyminh/Tro-ly-ca-nhan` (cùng máy chủ, khác giao diện). Repo này **công khai**: không ghi email, khoá hay dữ liệu cá nhân vào mã. Ngoại lệ duy nhất: thẻ liên hệ (`#foot`) mà người dùng tự đặt trong `index.html`.
 
-Mọi thay đổi giao diện đều sửa trong artifact, không sửa ở đây. Các file `public/app.js`, `public/app.css`, `public/sport.js`, `public/bantin.js`, `public/office*.js`, `public/office*.css`, `public/three-0.160.0.min.js`, `public/index.html`, `public/avatar.jpg` và `public/staff/` chỉ là bản chép từ artifact.
+Mọi thay đổi giao diện đều sửa trong artifact, không sửa ở đây. Các file `public/app.js`, `public/app.css`, `public/sport.js`, `public/bantin.js`, `public/office*.js`, `public/office*.css`, `public/three-0.160.0.min.js`, `public/index.html`, `public/avatar.jpg`, `public/staff/` và `public/canh/` chỉ là bản chép từ artifact.
 
 ## Khi người dùng bảo "đẩy code lên GitHub / Cloudflare"
 0. Chỉ làm khi người dùng đã xem và duyệt bản artifact (bảo "được"). Mọi lần đẩy lên `main` đều tự deploy ngay. Chưa duyệt thì dừng ở artifact.

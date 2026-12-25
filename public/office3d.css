@@ -41,6 +41,46 @@ body.iso-sheet .i3ctl,body.iso-sheet .i3rooms{opacity:0;visibility:hidden;pointe
 .i3ctl button[aria-pressed=true]{background:linear-gradient(180deg,#ffe98a,#ffc62e);color:#5a3a00}
 .i3ctl svg{width:22px;height:22px}
 
+/* nút ngày, hoàng hôn, đêm: --w, --h là cỡ khung trời, --m là vị trí mặt trời (0, 1, 2) */
+.i3tod{--w:188px;--h:64px;--b:3px;--m:0;--iw:calc(var(--w) - 2*var(--b));--ih:calc(var(--h) - 2*var(--b));--d:calc(var(--ih)*.84);--g0:calc(var(--ih)*.08);--x:calc((var(--iw) - var(--d) - 2*var(--g0))/2*var(--m));--ez:.78s cubic-bezier(.28,1.09,.33,1);width:var(--w);flex:none}
+#iso3d[data-tod=dusk] .i3tod{--m:1}#iso3d[data-tod=night] .i3tod{--m:2}
+.i3ctl{align-items:flex-end}
+/* vùng trống cạnh các nút tròn vẫn kéo xoay được cảnh */
+.i3ctl{pointer-events:none}.i3ctl>*{pointer-events:auto}body.iso-zoom .i3ctl>*{pointer-events:none}
+.i3ctl .i3tod .sky{position:relative;display:block;width:var(--w);height:var(--h);border:var(--b) solid #fff;border-radius:999px;overflow:hidden;background:#668ce7;isolation:isolate}
+.i3ctl button{-webkit-tap-highlight-color:transparent}
+.i3tod span{position:absolute;display:block}
+.i3tod .sk,.i3tod .mt{inset:0}
+.i3tod .sk{opacity:0;transition:opacity .5s}
+.i3tod .sk.d{background:linear-gradient(#668ce7,#ceeeff);opacity:1}
+.i3tod .sk.h{background:linear-gradient(#9661aa,#ffac89 60%,#ffe59d)}
+.i3tod .sk.n{background:linear-gradient(#202254,#514f9b)}
+#iso3d[data-tod=dusk] .i3tod .sk.h,#iso3d[data-tod=night] .i3tod .sk.n{opacity:1}
+.i3tod .mt{background:#473e67;clip-path:polygon(0 45%,18% 64%,30% 39%,41% 68%,55% 56%,66% 72%,83% 34%,100% 67%,100% 100%,0 100%);transition:transform .58s}
+.i3tod .mt.b{background:#25274e;transform:translateY(21%) scaleX(1.2)}
+#iso3d[data-tod=night] .i3tod .mt.a{transform:translateY(11%)}
+.i3tod .sky>.ic{top:12%;width:calc(var(--h)*.33);height:calc(var(--h)*.33);color:#fff}
+.i3tod .ic.l{left:17%}.i3tod .ic.r{right:17%}
+.i3ctl .i3tod .ic svg{width:100%;height:100%;display:block}
+.i3tod .ic path{transition:opacity .4s}
+/* mây bên trái, sao bên phải; ban ngày cả hai là mây, ban đêm cả hai là sao */
+.i3tod .ic.l .st,.i3tod .ic.r .cl,#iso3d[data-tod=day] .i3tod .ic.r .st,#iso3d[data-tod=night] .i3tod .ic.l .cl{opacity:0}
+#iso3d[data-tod=day] .i3tod .ic.r .cl,#iso3d[data-tod=night] .i3tod .ic.l .st{opacity:1}
+.i3tod .sun{left:var(--g0);top:var(--g0);width:var(--d);height:var(--d);border-radius:50%;overflow:hidden;transform:translateX(var(--x));transition:transform var(--ez);box-shadow:0 .2em .5em rgba(29,19,57,.33),0 0 .9em rgba(255,255,255,.6)}
+.i3tod .zm{inset:0;transform:scale(1.22)}
+.i3tod .ld{left:calc(-1*var(--g0));top:calc(-1*var(--g0));width:var(--iw);height:var(--ih);filter:blur(1px);transform:translateX(calc(-1*var(--x)));transition:transform var(--ez)}
+.i3tod .gl{inset:0;border-radius:50%;background-color:rgba(255,242,156,.85);background-image:radial-gradient(ellipse 48% 50% at 28% -5%,rgba(255,255,255,.6),transparent),linear-gradient(152deg,rgba(255,255,255,.25),transparent 44%,rgba(255,255,255,.05));box-shadow:inset 1px 1.3px 1px rgba(255,255,255,.94),inset -1px -1px 1px rgba(255,255,255,.65),inset -3px 3px 6px rgba(255,255,255,.15);transition:background-color .5s}
+#iso3d[data-tod=dusk] .i3tod .gl{background-color:rgba(255,203,131,.78)}
+#iso3d[data-tod=night] .i3tod .gl{background-color:rgba(226,234,255,.86)}
+.i3tod .tx{display:flex;justify-content:space-between;margin-top:9px;padding:3px;border-radius:999px;background:rgba(255,255,255,.94);box-shadow:0 4px 0 rgba(20,60,120,.22),0 8px 16px rgba(0,30,60,.16)}
+.i3ctl .i3tod .tx button{width:auto;height:38px;padding:0 10px;border:0;border-radius:999px;background:transparent;box-shadow:none;color:#28466e;font:800 13.5px/1 var(--g);white-space:nowrap;transition:background-color .22s,color .22s,transform .12s}
+.i3ctl .i3tod .tx button:active{transform:scale(.96)}
+.i3ctl .i3tod .tx button[aria-pressed=true]{background:#363045;color:#fff}
+@media (max-width:700px){.i3tod{--w:100px;--h:42px;--b:2px}.i3tod .tx{display:none}}
+@media (max-width:384px){.i3tod{--w:90px;--h:37px}}
+@media (max-height:660px){.i3tod .tx{display:none}}
+@media (prefers-reduced-motion:reduce){.i3tod *{transition:none!important}}
+
 /* thẻ tên bám theo nhân vật */
 .i3tags{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3;transition:opacity .3s}
 .i3tag{left:0;top:0;will-change:transform;touch-action:none}
@@ -79,3 +119,6 @@ body.iso-3d #iso3d[data-tod=dusk]~.isoTop h1 small,body.iso-3d #iso3d[data-tod=d
 /* sao đêm */
 #iso3d[data-tod=night] .i3sky::after{content:"";position:absolute;inset:0 0 55% 0;background:radial-gradient(circle,#fff 1px,transparent 1.8px) 0 0/97px 71px,radial-gradient(circle,#cfe0ff 1px,transparent 1.6px) 38px 22px/131px 103px,radial-gradient(circle,#fff6d0 1.4px,transparent 2.4px) 71px 47px/223px 157px;opacity:.75}
 #iso3d[data-tod=night]::after{background:linear-gradient(rgba(20,31,75,.7),rgba(20,31,75,.45) 45%,rgba(20,31,75,0))}
+
+/* cảnh 2D: góc nhìn cố định nên không có nút tự xoay */
+#iso3d[data-dim='2d'] #i3spin{display:none}
