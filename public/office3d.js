@@ -182,7 +182,11 @@ const PAL={
 let tod='day';const todNext=()=>TODK[(TODK.indexOf(tod)+1)%3];
 function todMark(){byId('i3sun').setAttribute('aria-label',`Ánh sáng: ${TOD[tod]}. Bấm để chuyển sang ${TOD[todNext()]}`);box.querySelectorAll('[data-i3t]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.i3t===tod)))}
 const autoTod=()=>{const h=new Date().getHours();return h<5||h>=19?'night':h<7||h>=17?'dusk':'day'};
-function light3(n){tod=n;const p=PAL[n];box.dataset.tod=n;todMark();BODY.classList.toggle('i3night',n==='night');sun.color.set(p.sun[0]);sun.intensity=p.sun[1];sun.position.set(p.sun[2][0],p.sun[2][1],p.sun[2][2]).multiplyScalar(1.5);hemi.color.set(p.hemi[0]);hemi.groundColor.set(p.hemi[1]);hemi.intensity=p.hemi[2];K.lampL.forEach((l,i)=>l.intensity=p.pl*(i===2?.4:1));
+/* 2D: bản đồ bóng chỉ phủ vùng đang nhìn nên phóng to mép bóng vẫn mịn; 3D phủ cả khuôn viên như cũ */
+const SB={s:30,x:0,z:0};
+function shBox(s,x,z){Object.assign(SB,{s,x,z});const c=sun.shadow.camera,k=s/30,p=PAL[tod].sun[2];Object.assign(c,{left:-s,right:s,top:26*k,bottom:-24*k});c.updateProjectionMatrix();sun.target.position.set(x,0,z);sun.position.set(p[0]*1.5+x,p[1]*1.5,p[2]*1.5+z);R.shadowMap.needsUpdate=true}
+function shFit(){const h=cur.d*Math.tan(FOV*Math.PI/360),n=Math.max(h*W/H,h*1.75)*1.15,s=n>19?30:n>12?22:n>7.5?14.5:9;if(s===30){if(SB.s!==30)shBox(30,0,0);return}if(s!==SB.s||Math.hypot(cur.x-SB.x,cur.z-SB.z)>s*.14)shBox(s,cur.x,cur.z)}
+function light3(n){tod=n;const p=PAL[n];box.dataset.tod=n;todMark();BODY.classList.toggle('i3night',n==='night');sun.color.set(p.sun[0]);sun.intensity=p.sun[1];sun.position.set(p.sun[2][0],p.sun[2][1],p.sun[2][2]).multiplyScalar(1.5);if(SB.s!==30)shBox(SB.s,SB.x,SB.z);hemi.color.set(p.hemi[0]);hemi.groundColor.set(p.hemi[1]);hemi.intensity=p.hemi[2];K.lampL.forEach((l,i)=>l.intensity=p.pl*(i===2?.4:1));
   if(flat){PP.flatTod(n,sun,hemi);K.OR.cone(.05)}else PP.tod(n,sun,hemi);MAT.lamp.color.set(p.lamp).multiplyScalar(n==='day'?1:4.5);K.night(n==='night'?1:n==='dusk'?.55:0);if(!flat)orLight();if(K.SPORT&&K.SPORT.lights)K.SPORT.lights((n==='night'?1:n==='dusk'?.6:0)*(flat?.3:1));R.shadowMap.needsUpdate=true;wake()}
 /* đèn sân theo giờ thật: mỗi phút xem lại giờ, trừ khi anh đã tự bấm đổi ánh sáng */
 let todHand=false;setInterval(()=>{if(todHand)return;const a=autoTod();if(a!==tod)light3(a)},60000);
@@ -254,7 +258,8 @@ new MutationObserver(()=>{const on=BODY.classList.contains('iso-on');if(!on&&BOD
   if(on){size();if(desk&&TAGK[desk]){Object.assign(cur,close(desk));Object.assign(to,cur);const b=before;setTimeout(()=>{if(!BODY.classList.contains('iso-on')||P.size)return;if(b&&!b.v){const {v,...q}=b;start(q,1000)}else goView(b&&b.v||lastRoom,false,1000)},300)}else goView(lastRoom,true);wake()}}).observe(BODY,{attributes:true,attributeFilter:['class','data-desk']});
 
 /* ---------- kích thước ---------- */
-let dpr=Math.min(window.devicePixelRatio||1,2);
+/* 2D là nét vẽ mảnh nên cần độ nét gần bằng màn hình (tới 2.5), máy yếu mới hạ dần, không dưới 2; 3D như cũ */
+const dprMax=()=>Math.min(window.devicePixelRatio||1,flat?2.5:2),dprMin=()=>Math.min(dprMax(),flat?2:1.5);let dpr=dprMax();
 function size(){if(!BODY.classList.contains('iso-on')||box.hidden)return;W=box.clientWidth;H=box.clientHeight;if(!W||!H)return;
   const ob=OFF.getBoundingClientRect(),tb=TOP.getBoundingClientRect(),rm=box.querySelector('.i3rooms');rm.style.top=Math.round(tb.bottom-ob.top+(W<701?10:8))+'px';
   freeT=rm.offsetTop+rm.offsetHeight*.7;freeB=W<701?46:30;STG.style.setProperty('--i3h',Math.max(220,H-(tb.bottom-ob.top))+'px');
@@ -268,13 +273,13 @@ function wake(){busyT=performance.now();if(!raf&&live())raf=requestAnimationFram
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 function tick(now){raf=0;if(!live())return;raf=requestAnimationFrame(tick);
   const act=P.size||fly||spin||now-busyT<900;if(!act&&now-last<31)return;           // đứng yên thì 30 hình/giây cho đỡ pin
-  const raw=now-last,dt=Math.min(.05,raw/1000);last=now;if(raw>1500||!warm)warm=now+2500;if(raw>0&&raw<1500&&now>warm){slow=slow*.94+(Math.min(raw,200)-(act?0:14))*.06;if(slow>36&&PP.q>1){PP.level(PP.q-1);slow=16;warm=now+1500}else if(slow>36&&dpr>1.5){dpr=Math.max(1.5,dpr-.25);slow=16;warm=now+1500;R.setPixelRatio(dpr);R.setSize(W,H,false)}}
+  const raw=now-last,dt=Math.min(.05,raw/1000);last=now;if(raw>1500||!warm)warm=now+2500;if(raw>0&&raw<1500&&now>warm){slow=slow*.94+(Math.min(raw,200)-(act?0:14))*.06;if(slow>36&&PP.q>1&&!flat){PP.level(PP.q-1);slow=16;warm=now+1500}else if(slow>36&&dpr>dprMin()){dpr=Math.max(dprMin(),dpr-.25);slow=16;warm=now+1500;R.setPixelRatio(dpr);R.setSize(W,H,false)}}
   frame(dt)}
 function frame(dt){
   if(!RM.matches)time+=dt;
   if(fly){fly.t+=dt*1000;const k=Math.min(1,fly.t/fly.ms),e=ease(k);for(const q in to)if(q in fly.a)cur[q]=fly.a[q]+(to[q]-fly.a[q])*e;if(k>=1)fly=null}
   else{if(spin)to.az+=dt*.28;if(!P.size&&Math.abs(vAz)>.0004){to.az+=vAz*dt*60;vAz*=Math.pow(.93,dt*60)}const s=1-Math.exp(-dt*13);for(const q in to)cur[q]+=(to[q]-cur[q])*s}
-  const sp=Math.sin(cur.po),cp=Math.cos(cur.po);const D=flat?150:cur.d;if(flat){const h=cur.d*Math.tan(FOV*Math.PI/360);cam2.top=h;cam2.bottom=-h;cam2.right=h*W/H;cam2.left=-cam2.right;cam2.updateProjectionMatrix()}
+  const sp=Math.sin(cur.po),cp=Math.cos(cur.po);const D=flat?150:cur.d;if(flat){shFit();const h=cur.d*Math.tan(FOV*Math.PI/360);cam2.top=h;cam2.bottom=-h;cam2.right=h*W/H;cam2.left=-cam2.right;cam2.updateProjectionMatrix()}
   cam.position.set(cur.x+D*sp*Math.sin(cur.az),cur.y+D*cp,cur.z+D*sp*Math.cos(cur.az));cam.lookAt(cur.x,cur.y,cur.z);cam.updateMatrixWorld();
   const t=time;U.t.value=t%900;for(const f of K.anim)f(t);
   // tường tự hạ khi máy quay ở phía sau
@@ -303,9 +308,9 @@ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;fail('C�
 cv.addEventListener('webglcontextrestored',()=>{lost=false;say('');box.hidden=false;BODY.classList.add('iso-3d');size();R.shadowMap.needsUpdate=true;last=performance.now();wake()});
 
 /* đổi 2D, 3D ngay trên cảnh đang mở: cùng mô hình, chỉ đổi máy quay (2D chiếu song song, khoá góc) và cách tô */
-function setDim(n,quiet){const f=n==='2d';box.dataset.dim=f?'2d':'3d';cv.setAttribute('aria-label',f?'Văn phòng 2D. Kéo để di chuyển, chụm hoặc lăn chuột để phóng to, phím mũi tên để di chuyển, phím cộng trừ để zoom.':DIM3);if(f===flat)return;flat=f;cam=f?cam2:cam3;setSpin(false);PP.flat(f,cam);if(!f)PP.level(3);
+function setDim(n,quiet){const f=n==='2d';box.dataset.dim=f?'2d':'3d';cv.setAttribute('aria-label',f?'Văn phòng 2D. Kéo để di chuyển, chụm hoặc lăn chuột để phóng to, phím mũi tên để di chuyển, phím cộng trừ để zoom.':DIM3);if(f===flat)return;flat=f;cam=f?cam2:cam3;setSpin(false);dpr=dprMax();slow=16;PP.flat(f,cam);R.setPixelRatio(dpr);R.setSize(W,H,false);if(!f)PP.level(3);
   const S=new Set();scene.traverse(o=>{for(const m of [].concat(o.material||[]))S.add(m)});for(const m of S)if(m.isMeshStandardMaterial||m.isMeshLambertMaterial){m.defines=m.defines||{};if(f)m.defines.TOON2D='';else delete m.defines.TOON2D;m.needsUpdate=true}
-  light3(tod);if(!f)orLight();if(!quiet){size();goView(view||lastRoom,true)}warm=0}
+  if(!f&&SB.s!==30)shBox(30,0,0);light3(tod);if(!f)orLight();if(!quiet){size();goView(view||lastRoom,true)}warm=0}
 const DIM3=cv.getAttribute('aria-label');setDim(dimGet(),true);
 light3(autoTod());sbSync();orSync();setInterval(orSync,4000);size();
 {const v=LS.get('iso3dV');lastRoom=HOME[v]?v:'all'}

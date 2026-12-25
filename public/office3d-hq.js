@@ -60,10 +60,12 @@ function toonChunks(C){
   kd=floor(vMt+.5);
   #endif
   #if NUM_DIR_LIGHTS>0
-  lit=smoothstep(.02,.09,dot(N,directionalLights[0].direction));
+  float nl=dot(N,directionalLights[0].direction),gz=smoothstep(.1,.16,nl);lit=smoothstep(.02,.06,nl);
   #if defined(USE_SHADOWMAP)&&NUM_DIR_LIGHT_SHADOWS>0
-  if(receiveShadow&&lit>0.){DirectionalLightShadow ds=directionalLightShadows[0];lit*=smoothstep(.36,.64,getShadow(directionalShadowMap[0],ds.shadowMapSize,ds.shadowBias,ds.shadowRadius,vDirectionalShadowCoord[0]));}
+  if(receiveShadow&&gz>0.){DirectionalLightShadow ds=directionalLightShadows[0];lit*=smoothstep(.36,.64,getShadow(directionalShadowMap[0],ds.shadowMapSize,ds.shadowBias,ds.shadowRadius,vDirectionalShadowCoord[0]));}
   #endif
+  /* mặt gần song song với tia nắng: tô một tông trung gian, vì bóng ở đó bị kéo dài thành răng cưa */
+  lit=mix(min(lit,.62),lit,gz);
   #endif
   if(kd==8.)lit=1.;
   vec3 a=diffuseColor.rgb;if(kd==8.)a=min(a*1.35,vec3(1.));vec3 c=a;
@@ -204,24 +206,26 @@ window.__i3Render=function(T,R,scene,cam,K){
   vec2 r=vec2(-((a+b)-(c+d)),(a+c)-(b+d));float k=max((a+b+c+d)*.03,.008);r=clamp(r/(min(abs(r.x),abs(r.y))+k),-6.,6.)*px;
   vec4 A=.5*(texture2D(t,v+r*(-1./6.))+texture2D(t,v+r*(1./6.))),B=A*.5+.25*(texture2D(t,v-r*.5)+texture2D(t,v+r*.5));float l=L(B.rgb);gl_FragColor=l<lo||l>hi?A:B;}`);
  /* nét mực của cảnh 2D. Đo độ gãy của mặt (vi phân bậc hai của độ sâu, mặt phẳng nghiêng thì bằng 0) và chỗ đổi chất liệu.
-    Viền ngoài kẻ đậm, nếp gấp bên trong kẻ mảnh; màu nét pha từ chính màu tô nên không bị đen gắt. wp = một điểm ảnh dài bao nhiêu trong cảnh */
+    Nét chỉ nằm ở phía vật đứng trước (hoặc phía có mã lớn hơn) nên không lem sang nền và không thành hai nét; màu nét pha từ chính màu tô nên không bị đen gắt. wp = một điểm ảnh dài bao nhiêu trong cảnh */
  const inkM=mat({t:U(null),dep:U(null),ip:U(cam.projectionMatrixInverse),px:U(new T.Vector2()),wp:U(.02),r:U(1.5),ink:U(new T.Color()),sat:U(1)},LIN+`uniform sampler2D t;uniform vec2 px;uniform float wp,r,sat;uniform vec3 ink;
-  void main(){vec4 s=texture2D(t,v);if(s.a<.01){gl_FragColor=vec4(0.);return;}float m=floor(r+2.)+.5;vec2 w=clamp(v,px*m,1.-px*m);s.a=texture2D(t,w).a;float z=-vp(w).z,o=0.,cr=0.,di=0.,d2=0.,dm=9.;vec3 nb=s.rgb;
-  for(int i=0;i<4;i++){float a=float(i)*.7854;vec2 d=floor(vec2(cos(a),sin(a))*max(r,1.)+.5)*px;float a1=-vp(w+d).z,a2=-vp(w-d).z,k=abs(a1+a2-2.*z);o=max(o,k);cr=max(cr,k/(max(r,1.)*wp));vec4 q1=texture2D(t,w+d),q2=texture2D(t,w-d);float q=max(abs(q1.a-s.a),abs(q2.a-s.a));if(q>di){d2=di;di=q;}else d2=max(d2,q);dm=min(dm,q);nb=min(nb,min(q1.rgb,q2.rgb));}
+  void main(){vec4 s=texture2D(t,v);if(s.a<.01){gl_FragColor=vec4(0.);return;}
+  float m=floor(r+2.)+.5;vec2 w=clamp(v,px*m,1.-px*m);s.a=texture2D(t,w).a;float z=-vp(w).z,o=0.,o1=0.,cr=0.,di=0.,d2=0.;
+  for(int i=0;i<8;i++){float a=float(i)*.3927;vec2 d=floor(vec2(cos(a),sin(a))*r+.5)*px;float k=-vp(w+d).z-vp(w-d).z-2.*z;if(k>o){o1=o;o=k;}else o1=max(o1,k);cr=max(cr,abs(k)/(r*wp));
+   float q=s.a-min(texture2D(t,w+d).a,texture2D(t,w-d).a);if(q>di){d2=di;di=q;}else d2=max(d2,q);}
   float lf=step(11.9,s.a)*step(s.a,15.1);
-  float big=smoothstep(.16,.34,o),mid=smoothstep(.045,.1,o)*(1.-lf*.75),fold=smoothstep(.75,1.5,cr)*smoothstep(.022,.04,o)*(1.-lf),mt=smoothstep(.55,.95,d2)*(1.-smoothstep(.35,.6,dm))*(1.-lf*.6);
-  float e=max(big*mix(.95,.5,lf),max(mid*.8,max(fold*.42,mt*.7)));
-  vec3 c=s.rgb,L=mix(nb*.22,ink,.45);c=mix(c,L,e);float l=dot(c,vec3(.2126,.7152,.0722));c=max(vec3(0.),mix(vec3(l),c,sat));
+  float big=smoothstep(.16,.3,o1),mid=smoothstep(.05,.09,o1)*(1.-lf*.75),fold=smoothstep(.95,1.5,cr)*smoothstep(.022,.04,o)*(1.-lf),mt=smoothstep(.55,.85,d2)*(1.-lf*.6);
+  float e=max(big*mix(.95,.5,lf),max(mid*.8,max(fold*.4,mt*.65)));
+  vec3 c=mix(s.rgb,mix(s.rgb*.16,ink,.5),e);float l=dot(c,vec3(.2126,.7152,.0722));c=max(vec3(0.),mix(vec3(l),c,sat));
   c=mix(12.92*c,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c));gl_FragColor=vec4(clamp(c,0.,1.),1.);}`);
  let ldr=null,flat=false;
  function free(){[main,ldr,ao,ao2,half,dof,ref,...bl,...bu].forEach(x=>x&&x.dispose());if(main&&main.depthTexture)main.depthTexture.dispose();bl=[];bu=[];main=null}
- function size(){const d=R.getDrawingBufferSize(new T.Vector2());if(main&&d.x===W&&d.y===H)return;free();W=d.x;H=d.y;main=rt(W,H,{samples:4,depthBuffer:true});main.depthTexture=new T.DepthTexture(W,H,T.UnsignedIntType);
+ function size(){const d=R.getDrawingBufferSize(new T.Vector2());if(main&&d.x===W&&d.y===H)return;free();W=d.x;H=d.y;main=rt(W,H,{samples:flat&&R.getPixelRatio()>=2.5?2:4,depthBuffer:true});main.depthTexture=new T.DepthTexture(W,H,T.UnsignedIntType);
   ldr=rt(W,H,{type:T.UnsignedByteType});ao=rt(W/2,H/2);ao2=rt(W/2,H/2);dof=rt(W/2,H/2);ref=rt(W/2.5,H/2.5,{depthBuffer:true,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});K.REF.t.value=ref.texture;let w=W,h=H;for(let i=0;i<6;i++){w/=2;h/=2;bl.push(rt(w,h));if(i<5)bu.push(rt(w,h))}}
  /* mức chất lượng: 3 đủ hiệu ứng · 2 bỏ xoá phông · 1 bỏ phản chiếu và AO */
  function level(n){Q=n;K.REF.k.value=n>1?1:0;free();W=0;size()}
  let foc=60,rng=16;
  /* 2D chỉ vẽ cảnh một lần rồi kẻ nét: không phản chiếu, AO, bloom, xoá phông */
- function ink(){const u=inkM.uniforms,wp=2/cam.projectionMatrix.elements[5]/H;R.setRenderTarget(main);R.clear();R.render(scene,cam);u.t.value=main.texture;u.dep.value=main.depthTexture;u.ip.value=cam.projectionMatrixInverse;u.px.value.set(1/W,1/H);u.wp.value=wp;u.r.value=Math.min(2.6,Math.max(.8,.021/wp))*Math.min(2,R.getPixelRatio())*.75;u.ink.value.set(FT.ink);u.sat.value=FT.sat;pass(inkM,ldr);fxM.uniforms.t.value=ldr.texture;fxM.uniforms.px.value.set(1/W,1/H);pass(fxM,null)}
+ function ink(){const u=inkM.uniforms,wp=2/cam.projectionMatrix.elements[5]/H;R.setRenderTarget(main);R.clear();R.render(scene,cam);u.t.value=main.texture;u.dep.value=main.depthTexture;u.ip.value=cam.projectionMatrixInverse;u.px.value.set(1/W,1/H);u.wp.value=wp;{const pr=R.getPixelRatio();u.r.value=Math.max(1,Math.min(1.25*pr,.022/wp))}u.ink.value.set(FT.ink);u.sat.value=FT.sat;pass(inkM,ldr);fxM.uniforms.t.value=ldr.texture;fxM.uniforms.px.value.set(1/W,1/H);pass(fxM,null)}
  function render(t){size();if(flat){K.REF.k.value=0;ink();return}const ip=cam.projectionMatrixInverse;K.REF.k.value=0;if(Q>1){mirror();K.REF.k.value=1}
   R.setRenderTarget(main);R.clear();R.render(scene,cam);const dep=main.depthTexture;
   if(Q>1){let u=aoM.uniforms;u.dep.value=dep;u.ip.value=ip;u.px.value.set(1/W,1/H);u.pr.value=cam.projectionMatrix.elements[5]*.5;pass(aoM,ao);blM.uniforms.t.value=ao.texture;blM.uniforms.d.value.set(2/W,0);pass(blM,ao2);blM.uniforms.t.value=ao2.texture;blM.uniforms.d.value.set(0,2/H);pass(blM,ao)}
@@ -229,6 +233,6 @@ window.__i3Render=function(T,R,scene,cam,K){
   dnM.uniforms.t.value=main.texture;dnM.uniforms.px.value.set(1/W,1/H);dnM.uniforms.th.value=1.05;pass(dnM,bl[0]);dnM.uniforms.th.value=0;for(let i=1;i<6;i++){const s=bl[i-1];dnM.uniforms.t.value=s.texture;dnM.uniforms.px.value.set(1/s.width,1/s.height);pass(dnM,bl[i])}
   let p=bl[5];for(let i=4;i>=0;i--){upM.uniforms.t.value=p.texture;upM.uniforms.b.value=bl[i].texture;upM.uniforms.px.value.set(1/p.width,1/p.height);pass(upM,bu[i]);p=bu[i]}
   const u=fnM.uniforms;u.t.value=main.texture;u.a.value=ao.texture;u.bl.value=bu[0].texture;u.df.value=dof.texture;u.dep.value=dep;u.ip.value=ip;u.ex.value=td.ex;u.sat.value=td.sat;u.tint.value.fromArray(td.tint);u.blm.value=td.bloom;u.hz.value.set(td.haze);u.useA.value=Q>1?1:0;u.useD.value=Q>2?1:0;u.hzR.value.set(foc+28,foc+110);{const e=Math.min(foc+150,cam.far-6);u.edg.value.set(foc+(e-foc)*.4,e)}u.tm.value=(t*60%64)|0;u.px.value.set(1/W,1/H);pass(fnM,ldr);fxM.uniforms.t.value=ldr.texture;fxM.uniforms.px.value.set(1/W,1/H);pass(fxM,null)}
- return {render,tod,level,flat(on,c){flat=on;cam=c},flatTod(n,sun,hemi){FT=FLAT[n];sun.intensity=hemi.intensity=1;sun.color.setRGB(...FT.lit);hemi.color.setRGB(...FT.shade);K.lampL.forEach((l,i)=>{l.intensity*=FT.lamp})},focus(z,r){foc=z;rng=r},get q(){return Q},set ex(v){td.ex=v},TOD};
+ return {render,tod,level,flat(on,c){flat=on;cam=c;free();W=0},flatTod(n,sun,hemi){FT=FLAT[n];sun.intensity=hemi.intensity=1;sun.color.setRGB(...FT.lit);hemi.color.setRGB(...FT.shade);K.lampL.forEach((l,i)=>{l.intensity*=FT.lamp})},focus(z,r){foc=z;rng=r},get q(){return Q},set ex(v){td.ex=v},TOD};
 };
 })();
