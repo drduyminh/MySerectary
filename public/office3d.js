@@ -37,7 +37,9 @@ const box=$(`<div id="iso3d" hidden><div class="i3sky"></div><canvas id="iso3dCv
 /* vòng 12 nan mờ dần, quay từng nấc trong lúc chờ cảnh 3D (phỏng theo Tick Wheel của Fragma UI) */
 const wheel=Array.from({length:12},(_,k)=>`<i style="opacity:${((k+1)/12).toFixed(3)};transform:rotate(${30*k}deg) translateY(-3em)"></i>`).join('');
 const msg=$(`<div class="i3msg" role="status"><p></p><div class="i3wheel" aria-hidden="true">${wheel}</div><button type="button" class="btn" hidden>Mở lại cảnh 3D</button></div>`);
-msg.querySelector('button').onclick=()=>location.reload();
+/* rớt mạng thì tải tiếp phần còn thiếu, lỗi khác thì nạp lại cả trang */
+let netErr=false;msg.querySelector('button').onclick=()=>netErr?open3d():location.reload();
+addEventListener('online',()=>{if(netErr)open3d()});
 const say=(t,retry)=>{msg.hidden=!t;msg.firstElementChild.textContent=t||'';msg.querySelector('button').hidden=!retry;msg.classList.toggle('ld',!!t&&!retry)};
 OFF.insertBefore(box,OFF.firstChild);STG.appendChild(msg);
 const cv=box.querySelector('canvas'),tagBox=box.querySelector('#i3tags'),byId=i=>document.getElementById(i);
@@ -47,13 +49,23 @@ let W3=null,loading=null,lost=false;
 const dimGet=()=>LS.get('isoDim')==='2d'?'2d':'3d';
 window.__isoDim=n=>{if(n){LS.set('isoDim',n);if(W3)W3.setDim(n)}return dimGet()};
 function fail(t){BODY.classList.remove('iso-3d');box.hidden=true;say(t,true)}
-const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.appendChild(s)});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const script1=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(Object.assign(new Error(src),{why:'net'}))};document.head.appendChild(s)});
+/* mạng di động chập chờn: thử lại 2 lần, giãn dần, rồi mới báo lỗi */
+const script=async src=>{for(let i=0;;i++)try{return await script1(src)}catch(e){if(i>1)throw e;await wait(800*(i+1))}};
+/* xin máy cấp đồ hoạ trước khi dựng cảnh. Máy vừa mở lại hoặc đang thiếu bộ nhớ có thể từ chối lần đầu; three.js sẽ dùng lại đúng ngữ cảnh này.
+   Cảnh cần WebGL 2 (shader có sampler3D), nên không lùi về WebGL 1 */
+async function gpu(){for(let i=0;i<4;i++){if(i)await wait(700*i);const g=cv.getContext('webgl2',{alpha:true,depth:true,stencil:true,antialias:i<2,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:i<2?'high-performance':'default',failIfMajorPerformanceCaveat:false});if(g&&!g.isContextLost())return g;if(g)break}
+  throw Object.assign(new Error('WebGL 2'),{why:'gpu'})}
+let opening=false;
 async function open3d(){
-  if(W3)return;say('Đang mở cảnh 3D…');
+  if(W3||opening)return;opening=true;netErr=false;say('Đang mở cảnh 3D…');let g=null;
   try{loading=loading||(async()=>{if(!window.THREE)await script('three-0.160.0.min.js');if(!window.__i3Shade)await script('office3d-hq.js');if(!window.__i3Mdl)await script('office3d-models.js').catch(()=>{});await window.__i3Unzip();if(!window.__i3World)await script('office3d-world.js');if(document.fonts&&document.fonts.load)await Promise.race([Promise.all([document.fonts.load('800 40px "Baloo 2"','Phòng chuyên môn'),document.fonts.load('700 40px "Baloo 2"','nhân viên')]).catch(()=>{}),new Promise(r=>setTimeout(r,1800))])})();
     await loading;await new Promise(r=>setTimeout(r,30));
-    box.hidden=false;BODY.classList.add('iso-3d');W3=build(window.THREE);W3.resume();say('')}
-  catch(e){console.error('3D:',e);loading=null;W3=null;fail('Máy này chưa mở được cảnh 3D. Bác chọn nhân viên trong danh sách bên dưới.')}
+    g=await gpu();box.hidden=false;BODY.classList.add('iso-3d');W3=build(window.THREE);W3.resume();say('')}
+  catch(e){console.error('3D:',e);loading=null;W3=null;const why=e.why||(g&&g.isContextLost()?'gpu':'');netErr=why==='net';
+    fail(netErr?'Mạng yếu nên chưa tải xong cảnh 3D. Bác bấm mở lại, hoặc chọn nhân viên bên dưới.':why==='gpu'?'Trình duyệt chưa cấp được đồ hoạ 3D. Bác đóng bớt tab rồi mở lại, hoặc chọn nhân viên bên dưới.':'Cảnh 3D gặp lỗi khi dựng. Bác bấm mở lại, hoặc chọn nhân viên bên dưới.')}
+  finally{opening=false}
 }
 
 /* ====================================================================== */
