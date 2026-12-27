@@ -114,7 +114,7 @@ function person(k,extra){
   let aL,aR;                       // aR ở phía +x (tay trái của nhân vật)
   if(p.pose==='type'){aL=arm(-1,[.36*bw,.82,.12],[.17,.88,.5]);aR=arm(1,[.36*bw,.82,.12],[.17,.88,.5])}
   else if(p.pose==='operate'){aL=arm(-1,[.38,.84,.2],[.13,.86,.56]);aR=arm(1,[.38,.84,.2],[.13,.86,.56])}
-  else if(p.pose==='clip'){aL=arm(-1,[.38,.78,.1],[.1,.88,.4],(b,H)=>limb(b,[H.x,H.y-.03,H.z+.08],[H.x+.03,H.y+.15,H.z+.02],.014,'#2f72e8'));aR=arm(1,[.36,.76,.14],[.17,.8,.38],(b,H)=>{b.add(rbox(.42,.54,.035,.015),p.clip,H.x-.17,H.y+.08,H.z+.07,{r:[-.95,0,0]});b.add(rbox(.36,.46,.02,.008),'#ffffff',H.x-.17,H.y+.1,H.z+.083,{r:[-.95,0,0],k:1});bx(b,.14,.05,.04,'#c8d2dd',H.x-.17,H.y+.2,H.z-.1,{r:[-.95,0,0]})})}
+  else if(p.pose==='clip'){aL=arm(-1,[.385,.775,.1],[.08,.87,.38],(b,H)=>limb(b,[H.x+.065,H.y-.05,H.z+.1],[H.x+.02,H.y+.13,H.z],.013,'#2f72e8'));aR=arm(1,[.385,.71,.08],[.23,.76,.37],(b,H)=>{const x=H.x-.185,y=H.y+.04,z=H.z+.105,r=[-.14,0,0];b.add(rbox(.37,.03,.475,.013),p.clip,x,y,z,{r});b.add(rbox(.317,.018,.405,.008),'#ffffff',x,y+.014,z,{r,k:1});bx(b,.123,.035,.044,'#c8d2dd',x,y+.033,z+.205,{r})})}
   else if(p.pose==='folder'){aL=arm(-1,[.46,.86,.14],[.42,1.12,.36],(b,H)=>limb(b,[H.x,H.y+.02,H.z+.03],[H.x,H.y+.15,H.z+.02],.032,hand));aR=arm(1,[.4,.74,.06],[.2,.74,.34],(b,H)=>b.add(rbox(.34,.46,.06,.02),[p.clip,dark(p.clip,.2)],H.x-.02,H.y+.06,H.z-.02,{r:[-.1,.3,.2]}))}
   else if(p.pose==='point'){aL=arm(-1,[.44,.84,.16],[.46,.9,.5]);aR=arm(1,[.38,.78,.02],[.38,.56,.1])}
   else if(p.pose==='bag'){aL=arm(-1,[.46,.8,-.04],[.27,.64,.14]);aR=arm(1,[.38,.78,0],[.42,.52,.06],(b,H)=>{bx(b,.44,.34,.2,['#e23b3b','#a82430'],H.x,H.y-.46,H.z,{b:.05});b.add(tor(.09,.022,3.1416,6,12),'#33363f',H.x,H.y-.12,H.z);for(const z of [.105,-.105]){raw(b,.05,.18,.012,'#ffffff',H.x,H.y-.38,H.z+z);raw(b,.18,.05,.012,'#ffffff',H.x,H.y-.315,H.z+z)}})}
@@ -298,13 +298,13 @@ function frame(dt){
   let mv=false;for(const w of K.walls){const s=(cam.position.x-w.x)*w.nx+(cam.position.z-w.z)*w.nz,g=s>0?.19:1;if(Math.abs(g-w.k)>.004){w.k+=(g-w.k)*Math.min(1,dt*7);w.g.scale.y=w.k;w.deco.visible=w.k>.6;mv=true}}
   if(mv?++shN%8===0:wallMove)R.shadowMap.needsUpdate=true;const far=cur.d>46;K.REF.leaf.geometry.setDrawRange(far?36:0,far?12:36);K.REF.grass.visible=!flat&&cur.d<62;wallMove=mv;
   for(const m of MEN){const i=m.ph;m.hv+=(m.hvT-m.hv)*Math.min(1,dt*12);const br=Math.sin(t*1.9+i);m.body.scale.set(1+br*.006,1+br*.012,1+br*.01);m.g.scale.setScalar(m.sc*(1+m.hv*.07));m.head.position.y=1.2+(m.p.sit?.06:0)+br*.011+m.hv*.02;
-    let a=wrap(cur.az-m.p.at[2]);a=Math.abs(a)>2.1?0:clamp(a,-.85,.85)*(m.p.pose==='type'&&!m.hvT?.55+.35*Math.sin(t*.35+i):.9);m.head.rotation.y+=(a-m.head.rotation.y)*Math.min(1,dt*4);
-    m.head.rotation.x=(flat?-.34:m.p.pose==='type'?.1:.0)*(1-m.hv*!flat)+Math.sin(t*.8+i)*.03;m.head.rotation.z=Math.sin(t*.63+i*2)*.035;
+    let a=wrap(cur.az-m.p.at[2]);a=Math.abs(a)>2.1?0:clamp(a,-.85,.85)*(m.p.pose==='clip'&&!m.hvT?.22:m.p.pose==='type'&&!m.hvT?.55+.35*Math.sin(t*.35+i):.9);m.head.rotation.y+=(a-m.head.rotation.y)*Math.min(1,dt*4);
+    m.head.rotation.x=(flat?(m.p.pose==='clip'?-.12:-.34):m.p.pose==='type'?.1:m.p.pose==='clip'?.27:.0)*(1-m.hv*!flat)+Math.sin(t*.8+i)*.03;m.head.rotation.z=Math.sin(t*.63+i*2)*.035;
     if(m.p.pose==='type'){const on=Math.sin(t*.7+i)>-.6?1:.15;m.aL.rotation.x=Math.sin(t*13+i)*.05*on;m.aR.rotation.x=Math.sin(t*11.3+i*2+1)*.05*on}
     else if(m.p.pose==='folder'){m.aL.rotation.z=Math.sin(t*2.2+i)*.07;m.aL.rotation.x=Math.sin(t*1.4)*.06}
     else if(m.p.pose==='operate'){m.aL.rotation.x=Math.sin(t*2.1+i)*.06;m.aR.rotation.x=Math.sin(t*1.7+i)*.07}
     else if(m.p.pose==='point'){m.aL.rotation.x=Math.sin(t*1.1+i)*.13}
-    else if(m.p.pose==='clip'){m.aL.rotation.z=Math.sin(t*6)*.02*(Math.sin(t*.9)>0?1:0)}
+    else if(m.p.pose==='clip'){const w=Math.min(1,Math.max(0,Math.sin(t*.7+i)*3+1.6));m.aL.rotation.y=(Math.sin(t*1.1+i)*.045+Math.sin(t*9)*.012)*w;m.aL.rotation.x=Math.sin(t*11.5)*.006*w}
     else m.aL.rotation.x=m.aR.rotation.x=Math.sin(t*1.3+i)*.03;
     m.blink-=dt;if(m.blink<0)m.blink=2.4+((i*7+t)%3);m.eyes.scale.y=m.blink<.13?.12:1;m.ring.material.opacity=.45+.2*Math.sin(t*2+i)+m.hv*.3}
   orFrame(t);R.info.reset();PP.focus(cur.d,Math.max(3.2,cur.d*.3));PP.render(t);tags(dt)}
