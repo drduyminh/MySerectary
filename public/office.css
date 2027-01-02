@@ -216,24 +216,24 @@ body.iso-menu .isoHead #isoTools .hb:nth-child(2){transition-delay:.04s}body.iso
 /* ô thống kê của bản gốc (Việc / 7 ngày tới) đưa về sảnh, thay 2 chip (17/12) */
 .isoTop{align-items:flex-start}
 .isoTop .isoHead{padding-top:4px}
-.isoTop #stats{display:flex;gap:12px;margin:0;max-width:560px;flex:1 1 420px;font-family:var(--g)}
-.isoTop #stats .stL{color:#3f6a9c;font-weight:800;opacity:1;font-size:11px;margin:0 0 6px 4px}
-.isoTop #stats .stR{gap:8px}
-.isoTop #stats .st{min-height:0;padding:9px 2px 8px;border-radius:18px;border:3px solid #fff;background:linear-gradient(180deg,#fff,#e8f1fc);color:#173a6b;text-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 4px 0 rgba(20,60,120,.22),0 8px 14px rgba(0,30,60,.12);font-family:var(--g)}
-.isoTop #stats .st .ic{width:30px;height:30px;color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
-.isoTop #stats .st .ic svg{width:16px;height:16px}
-.isoTop #stats .st b{font-size:22px;font-weight:800;color:#173a6b}
-.isoTop #stats .st span{font-size:11.5px;font-weight:700;color:#3f6a9c;opacity:1}
+/* năm thẻ bằng nhau, cách đều; biểu tượng và số cùng hàng cho thấp (02/01/2027) */
+.isoTop #stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0;max-width:480px;flex:1 1 400px;font-family:var(--g)}
+.isoTop #stats .stG,.isoTop #stats .stR{display:contents}
+.isoTop #stats .stL{display:none}
+.isoTop #stats .st{min-height:0;flex-flow:row wrap;justify-content:center;align-content:center;gap:3px 6px;padding:6px 2px;border-radius:14px;border:2px solid #fff;background:linear-gradient(180deg,#fff,#e8f1fc);color:#173a6b;text-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 4px 0 rgba(20,60,120,.22),0 8px 14px rgba(0,30,60,.12);font-family:var(--g)}
+.isoTop #stats .st .ic{width:22px;height:22px;color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.isoTop #stats .st .ic svg{width:13px;height:13px}
+.isoTop #stats .st b{font-size:19px;line-height:1;font-weight:800;color:#173a6b}
+.isoTop #stats .st>span:last-child{flex:0 0 100%;white-space:nowrap;font-size:11px;line-height:1.15;font-weight:700;color:#3f6a9c;opacity:1}
 .isoTop #stats .st.zero{background:linear-gradient(180deg,#fff,#eef3f9);color:#7d93b0}.isoTop #stats .st.zero b{color:#8aa0bb}.isoTop #stats .st.zero .ic{background:#b9c8da}
 .isoTop #stats .st.b:not(.zero){background:linear-gradient(180deg,#fff2f3,#ffd9dd);border-color:#fff}.isoTop #stats .st.b:not(.zero) b{color:#c62839}
 .isoTop #stats button.st:hover{transform:translateY(-2px)}.isoTop #stats button.st:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(20,60,120,.22)}
 @media (max-width:700px){
  .isoTop{gap:14px}
- .isoTop #stats{flex:1 1 100%;max-width:none;gap:10px}
- .isoTop #stats .stR{gap:6px}
- .isoTop #stats .st{padding:7px 1px 6px;border-radius:15px;border-width:2px}
- .isoTop #stats .st .ic{width:26px;height:26px}.isoTop #stats .st .ic svg{width:14px;height:14px}
- .isoTop #stats .st b{font-size:19px}.isoTop #stats .st span{font-size:10.5px}
+ .isoTop #stats{flex:1 1 100%;max-width:none;gap:6px}
+ .isoTop #stats .st{gap:2px 5px;padding:5px 0;border-radius:12px}
+ .isoTop #stats .st .ic{width:20px;height:20px}.isoTop #stats .st .ic svg{width:12px;height:12px}
+ .isoTop #stats .st b{font-size:17px}.isoTop #stats .st>span:last-child{font-size:min(10.5px,2.75vw)}
 }
 
 /* nút ngày hiện ảnh đại diện Google khi đã đăng nhập (17/12) */

@@ -25,24 +25,21 @@ body.iso-3d .isoList{position:relative;z-index:4;margin-top:0}
 @keyframes i3tick{to{transform:rotate(1turn)}}
 /* máy bật Giảm chuyển động: vòng đứng yên, hiện lại dòng chữ */
 @media (prefers-reduced-motion:reduce){.i3msg.ld .i3wheel{animation:none}.i3msg.ld p{position:static;width:auto;height:auto;clip-path:none;white-space:normal}}
-.i3ctl button:focus-visible,.i3rooms button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.i3ctl button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
 /* khi mở tấm Thông báo / Cài đặt / Tìm kiếm: ẩn các nút góc nhìn và nút máy quay để không lẫn với tấm */
-body.iso-sheet .i3ctl,body.iso-sheet .i3rooms{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s,visibility 0s .15s}
+body.iso-sheet .i3ctl{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s,visibility 0s .15s}
 
 /* ba góc nhìn */
-.i3rooms{position:absolute;left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.94);box-shadow:0 4px 0 rgba(20,60,120,.22),0 8px 16px rgba(0,30,60,.16);font-family:var(--g);white-space:nowrap}
-.i3rooms button{border:0;border-radius:999px;min-height:42px;padding:0 18px;background:transparent;color:#28466e;font:800 16px/1 var(--g);cursor:pointer}
-.i3rooms button[aria-pressed=true]{background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 72%,#fff),var(--rc));color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.28);box-shadow:inset 0 -3px 0 rgba(0,0,0,.16)}
 
 /* cột nút máy quay */
-.i3ctl{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:104px;z-index:5;display:flex;flex-direction:column;gap:9px}
+.i3ctl{position:absolute;left:max(18px,env(safe-area-inset-left));right:max(18px,env(safe-area-inset-right));bottom:104px;z-index:5;display:flex;flex-direction:column;gap:9px}
 .i3ctl button{width:46px;height:46px;border:3px solid #fff;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#173a6b;background:linear-gradient(180deg,#fff,#dfeafa);box-shadow:0 4px 0 rgba(20,60,120,.3),0 8px 14px rgba(0,30,60,.2);transition:transform .12s}
 .i3ctl button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(20,60,120,.3)}
 .i3ctl button[aria-pressed=true]{background:linear-gradient(180deg,#ffe98a,#ffc62e);color:#5a3a00}
 .i3ctl svg{width:22px;height:22px}
 
 /* nút ngày, hoàng hôn, đêm: --w, --h là cỡ khung trời, --m là vị trí mặt trời (0, 1, 2) */
-.i3tod{--w:188px;--h:64px;--b:3px;--m:0;--iw:calc(var(--w) - 2*var(--b));--ih:calc(var(--h) - 2*var(--b));--d:calc(var(--ih)*.84);--g0:calc(var(--ih)*.08);--x:calc((var(--iw) - var(--d) - 2*var(--g0))/2*var(--m));--ez:.78s cubic-bezier(.28,1.09,.33,1);width:var(--w);flex:none}
+.i3tod{--w:188px;--h:64px;--b:3px;--m:0;--iw:calc(var(--w) - 2*var(--b));--ih:calc(var(--h) - 2*var(--b));--d:calc(var(--ih)*.84);--g0:calc(var(--ih)*.08);--x:calc((var(--iw) - var(--d) - 2*var(--g0))/2*var(--m));--ez:.78s cubic-bezier(.28,1.09,.33,1);position:absolute;left:0;bottom:0;width:var(--w)}   /* nút ngày đêm ở góc trái, các nút máy quay ở góc phải */
 #iso3d[data-tod=dusk] .i3tod{--m:1}#iso3d[data-tod=night] .i3tod{--m:2}
 .i3ctl{align-items:flex-end}
 /* vùng trống cạnh các nút tròn vẫn kéo xoay được cảnh */
@@ -87,8 +84,8 @@ body.iso-sheet .i3ctl,body.iso-sheet .i3rooms{opacity:0;visibility:hidden;pointe
 .i3tag .pl{transition:transform .18s cubic-bezier(.3,.7,.4,1.6)}
 #iso3d.tiny .i3tag:not(.hv) .pl>span,#iso3d.tiny .i3tag:not(.hv) .bb{display:none}
 #iso3d.tiny .i3tag:not(.hv) .pl{padding:2px;border-width:2px}
-body.iso-zoom .i3tags,body.iso-zoom .i3rooms,body.iso-zoom .i3ctl{opacity:0;pointer-events:none}
-.i3rooms,.i3ctl{transition:opacity .3s}
+body.iso-zoom .i3tags,body.iso-zoom .i3ctl{opacity:0;pointer-events:none}
+.i3ctl{transition:opacity .3s}
 
 #iso3d.mid .i3tag:not(.hv) .bb{display:none}
 #iso3d.mid .i3tag .pl{font-size:13px;padding:2px 10px 2px 2px;border-width:2px}
@@ -99,28 +96,19 @@ body.iso-zoom .i3tags,body.iso-zoom .i3rooms,body.iso-zoom .i3ctl{opacity:0;poin
 
 /* chữ đầu trang khi cảnh về đêm */
 body.iso-3d.i3night .isoTop h1{color:#fff;text-shadow:0 2px 0 #0d1740}
-body.iso-3d.i3night .isoTop h1 small,body.iso-3d.i3night .isoTop #stats .stL{color:#d5e2ff}
-body.iso-3d #iso3d[data-tod=dusk]~.isoTop h1 small,body.iso-3d #iso3d[data-tod=dusk]~.isoTop #stats .stL{color:#5a2c33}
+body.iso-3d.i3night .isoTop h1 small{color:#d5e2ff}
+body.iso-3d #iso3d[data-tod=dusk]~.isoTop h1 small{color:#5a2c33}
 
 @media (max-width:700px){
   #iso3d::after{height:230px}
-  .i3rooms button{padding:0 13px;font-size:15px;min-height:40px}
-  .i3ctl{right:10px;bottom:26px;gap:6px;flex-direction:row}.i3ctl button{width:42px;height:42px;border-width:2px}.i3ctl svg{width:20px;height:20px}
+  .i3ctl{left:10px;right:10px;bottom:26px;gap:6px;flex-direction:row;justify-content:flex-end}.i3ctl button{width:42px;height:42px;border-width:2px}.i3ctl svg{width:20px;height:20px}
   .i3tag .pl{font-size:12.5px}
 }
-@media (max-width:384px){.i3ctl{gap:4px;right:8px}.i3ctl button{width:37px;height:37px}}
-/* bốn nút góc nhìn (thêm Thể thao) trên màn hẹp */
-@media (max-width:480px){.i3rooms{gap:2px;padding:3px}.i3rooms button{padding:0 9px;font-size:13.5px;min-height:38px}}
+@media (max-width:384px){.i3ctl{gap:4px;left:8px;right:8px}.i3ctl button{width:37px;height:37px}}
 
-/* năm góc nhìn (thêm Phòng mổ): màn hẹp thì nút Toàn cảnh thu về biểu tượng */
-.i3rooms button svg{display:none;width:20px;height:20px}
-@media (max-width:600px){.i3rooms button .lg{display:none}.i3rooms button svg{display:block}.i3rooms button{padding:0 9px;font-size:13.5px}.i3rooms button[data-i3v=all]{padding:0 10px}}
-@media (max-width:370px){.i3rooms button{padding:0 6px;font-size:12.5px}.i3rooms button[data-i3v=all]{padding:0 7px}}
 /* sao đêm */
 #iso3d[data-tod=night] .i3sky::after{content:"";position:absolute;inset:0 0 55% 0;background:radial-gradient(circle,#fff 1px,transparent 1.8px) 0 0/97px 71px,radial-gradient(circle,#cfe0ff 1px,transparent 1.6px) 38px 22px/131px 103px,radial-gradient(circle,#fff6d0 1.4px,transparent 2.4px) 71px 47px/223px 157px;opacity:.75}
 #iso3d[data-tod=night]::after{background:linear-gradient(rgba(20,31,75,.7),rgba(20,31,75,.45) 45%,rgba(20,31,75,0))}
 
 /* cảnh 2D: góc nhìn cố định nên không có nút tự xoay */
 #iso3d[data-dim='2d'] #i3spin{display:none}
-@media (max-width:600px){.i3rooms button .lx{display:none}.i3rooms button .lm{text-transform:capitalize}}
-@media (min-width:371px) and (max-width:430px){.i3rooms button{padding:0 6px;font-size:13px}.i3rooms button[data-i3v=all]{padding:0 7px}}
