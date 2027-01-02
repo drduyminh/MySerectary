@@ -1,6 +1,6 @@
 {
-  "version": "1798757486-bea8",
-  "syncedAt": "2026-12-31T22:51:36.967Z",
+  "version": "1798862388-572f",
+  "syncedAt": "2027-01-02T04:51:08.728Z",
   "files": [
     "app.css",
     "app.js",
@@ -20,6 +20,7 @@
     "staff/assist.webp",
     "staff/cal.webp",
     "staff/docs.webp",
+    "staff/minh.webp",
     "staff/nckh.webp",
     "staff/office.webp",
     "staff/sop.webp",

@@ -671,9 +671,9 @@ function cxInit(){
   cxOpen(CX_T.some(t=>t.k===last)?last:'crcl',false);
 }
 
-function go(v){if(!['today','assist','docs','office','sup','sop','nckh','cal','tools','sport'].includes(v))v='today';S.view=v;
+function go(v){if(!['today','assist','minh','docs','office','sup','sop','nckh','cal','tools','sport'].includes(v))v='today';S.view=v;
   for(const b of $$('#nav button'))b.setAttribute('aria-current',String(b.dataset.v===v));
-  for(const x of ['today','assist','docs','office','sup','sop','nckh','cal','tools','sport'])$('#v-'+x).hidden=x!==v;
+  for(const x of ['today','assist','minh','docs','office','sup','sop','nckh','cal','tools','sport'])$('#v-'+x).hidden=x!==v;
   if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);
   {const cp=$('#calPanel');if(v==='cal')$('#v-cal>.panel').after(cp);else if(cp.parentElement.id!=='v-today')$('#v-today').prepend(cp);const ad=cp.querySelector('[data-go="cal"]');if(ad)ad.hidden=v==='cal'}
   {const fp=$('#fxPanel');if(fp){if(v==='cal'){const c=$('#v-cal');if(c.lastElementChild!==fp)c.append(fp)}else if(v==='sport'){const c=$('#v-sport');if(c.firstElementChild!==fp)c.prepend(fp)}else if(fp.parentElement.id!=='v-today'){const a=$('#tdNotes').closest('.panel');a?a.before(fp):$('#v-today').append(fp)}}}
@@ -1812,6 +1812,25 @@ async function sendChat(inp){
   catch(e){chat.push({role:'assistant',content:aiErr(e)})}
   chatBusy=false;$('#cSend').disabled=false;renderChat();
 }
+/* ---------- BS Minh: cố vấn chuyên môn (trò chuyện riêng, không đọc việc và lịch) ---------- */
+let mnChat=[],mnBusy=false;
+const MN_Q=[['Chỉ định phẫu thuật','Chỉ định và thời điểm phẫu thuật cho: '],['Chọn kỹ thuật','So sánh các lựa chọn kỹ thuật cho: '],['Xử trí biến chứng','Hướng xử trí biến chứng sau mổ: '],['Góp ý đề cương','Góp ý thiết kế nghiên cứu cho đề tài: ']];
+const mnPrompt=()=>`Hôm nay là ${TODAY}. Bạn là cố vấn chuyên môn phẫu thuật tiêu hoá (dạ dày, đại trực tràng, gan mật tuỵ, lách, thoát vị), trao đổi với một bác sĩ phẫu thuật ở bệnh viện tuyến tỉnh. Trả lời bằng tiếng Việt, giữ thuật ngữ y khoa tiếng Anh/Latin. Văn bản thuần, không markdown đậm hay tiêu đề; danh sách dùng "- ".
+Câu hỏi về ca bệnh: lần lượt nêu nhận định, dữ kiện còn thiếu cần hỏi thêm, các phương án kèm ưu nhược điểm và mức độ bằng chứng khi biết, điều cần cảnh giác, rồi đề xuất. Câu hỏi về nghiên cứu: góp ý thiết kế, cỡ mẫu, tiêu chí, sai số và cách phân tích.
+Tính đến điều kiện của tuyến tỉnh và nêu khi nào nên hội chẩn hoặc chuyển tuyến. Không bịa trích dẫn, số liệu hay DOI; không chắc thì nói rõ. Đây là ý kiến tham khảo, quyết định thuộc về bác sĩ điều trị. Khi hữu ích, dòng cuối ghi "PubMed: <chuỗi tìm kiếm tiếng Anh>".`;
+const pmLink=h=>h.replace(/^PubMed:\s*(.+)$/m,(x,q)=>`PubMed: <a href="https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(unesc(q).replace(/^["“]|["”]$/g,''))}" target="_blank" rel="noopener" style="color:inherit;font-weight:600">${q}</a>`);
+function mnRender(stream){
+  const L=mnChat.map(m=>({r:m.role,t:m.content}));if(stream!==undefined)L.push({r:'assistant',t:stream||'BS Minh đang xem…'});
+  const box=$('#mnMsgs');box.innerHTML=L.length?L.map(m=>`<div class="msg ${m.r==='user'?'u':'a'}">${m.r==='user'?esc(m.t):pmLink(esc(m.t))}</div>`).join(''):'<p class="empty" style="padding:10px 4px">VD: “Nam 62 tuổi, viêm túi mật cấp Tokyo grade II ngày thứ 4, nên mổ sớm hay dẫn lưu?”</p>';box.scrollTop=box.scrollHeight;
+}
+async function mnSend(){
+  const el=$('#mnIn'),v=el.value.trim();if(!v||mnBusy)return;
+  if(!sample){toast(AI_OFF);return}
+  mnChat.push({role:'user',content:v});el.value='';mnBusy=true;$('#mnSend').disabled=true;mnRender('');
+  try{const r=await sample([{role:'user',content:mnPrompt()+'\n\nNếu đã rõ vai trò, trả lời "Đã hiểu."'},{role:'assistant',content:'Đã hiểu.'},...mnChat.slice(-21)],{cache:false,onText:({text})=>mnRender(text)});mnChat.push({role:'assistant',content:r.text||'(không có câu trả lời)'})}
+  catch(e){mnChat.push({role:'assistant',content:aiErr(e)})}
+  mnBusy=false;$('#mnSend').disabled=false;mnRender();
+}
 async function quickParse(){
   const v=$('#qIn').value.trim();if(!v)return;
   if(!sample){toast(AI_OFF);return}
@@ -2374,6 +2393,11 @@ $('#eD').value=TODAY;
 $('#cf').onsubmit=e=>{e.preventDefault();sendChat()};
 $('#cIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendChat()}});
 $('#cClear').onclick=()=>{if(chatBusy)return;chat=[];renderChat()};
+$('#mnF').onsubmit=e=>{e.preventDefault();mnSend()};
+$('#mnIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();mnSend()}});
+$('#mnClear').onclick=()=>{if(mnBusy)return;mnChat=[];mnRender()};
+$('#mnQ').innerHTML=MN_Q.map((q,i)=>`<button type="button" class="chipbtn" data-mnq="${i}">${q[0]}</button>`).join('');
+$('#mnQ').addEventListener('click',e=>{const b=e.target.closest('[data-mnq]');if(!b)return;const el=$('#mnIn');el.value=MN_Q[+b.dataset.mnq][1];el.focus();el.setSelectionRange(el.value.length,el.value.length)});mnRender();
 $('#qGo').onclick=quickParse;
 {const W=148,box=$('#tdFocus');let s=null,eat=false;
  const shut=ex=>box.querySelectorAll('.tkw.open').forEach(w=>{if(w!==ex){w.classList.remove('open');w.querySelector('.tk').style.transform=''}});

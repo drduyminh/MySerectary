@@ -11,12 +11,13 @@ const ic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 /* ---------- nhân viên: chỗ đứng trong cảnh và trang phục theo bộ hình staff/*.webp ----------
    Tên, vai trò, màu lấy từ danh sách nhân viên của office.js nên đổi một nơi là đủ. */
 const PEOPLE={
-  nckh:  {room:'cm',at:[1.35,3.7,1.15],skin:'#f3c6a0',hair:'#23202a',hs:'swoop',top:'coat',under:'#6aa5e6',tie:'#2d3a6b',legs:'#33406b',shoe:'#6e4128',glass:['#1d2436','sq'],steth:1,pose:'clip',clip:'#8a5a38'},
+  nckh:  {room:'lab',at:[5.7,2.9,.3],skin:'#f3c6a0',hair:'#23202a',hs:'swoop',top:'coat',under:'#6aa5e6',tie:'#2d3a6b',legs:'#33406b',shoe:'#6e4128',glass:['#1d2436','sq'],steth:1,pose:'clip',clip:'#8a5a38'},
   sop:   {room:'co',at:[4.2,.92,-.12],skin:'#f1c19a',hair:'#231c1a',hs:'cap',top:'scrub',c:'#14877f',trim:'#0f6c66',legs:'#14877f',shoe:'#eef2f5',mask:1,glove:'#aee3ee',pose:'operate'},
+  minh:  {room:'lab',at:[3.75,2.9,.5],skin:'#f2c096',hair:'#100f14',hs:'wave',fat:.42,jowl:1,top:'coat',under:'#2f66bf',shirt:1,legs:'#262833',shoe:'#1f2026',pose:'folder',clip:'#39414f'},
   tools: {room:'cm',at:[5.35,1.65,3.0],skin:'#f0bf98',hair:'#3a2823',hs:'curly',top:'coat',under:'#2f72e8',vneck:1,legs:'#2f72e8',shoe:'#f1f4f7',steth:1,pose:'folder',clip:'#2b5fc4'},
   cal:   {room:'cm',at:[1.85,6.6,0],sit:1,f:1,skin:'#f6cdae',hair:'#241f29',hs:'bun',top:'tunic',c:'#7b3580',trim:'#f0a6d8',legs:'#7b3580',shoe:'#f1f1f4',ear:'#f2bd34',pose:'type'},
-  assist:{room:'cm',at:[5.4,7.1,3.1416],sit:1,fat:1,skin:'#f4cba8',hair:'#231f22',hs:'short',top:'coat',under:'#8fb8ea',tie:'#c5283d',legs:'#333d66',shoe:'#6e4128',glass:['#8a4a24','round'],steth:1,pose:'type'},
-  docs:  {room:'cn',at:[.95,1.75,.95],skin:'#efb68c',hair:'#1f1b20',hs:'short',top:'scrub',c:'#2a78e6',trim:'#22397d',legs:'#2a78e6',shoe:'#f1f4f7',pose:'clip',clip:'#2f62ad'},
+  assist:{room:'cm',at:[5.2,6.6,0],sit:1,fat:1,skin:'#f4cba8',hair:'#231f22',hs:'short',top:'coat',under:'#8fb8ea',tie:'#c5283d',legs:'#333d66',shoe:'#6e4128',glass:['#8a4a24','round'],steth:1,pose:'type'},
+  docs:  {room:'lab',at:[8.75,1.6,.5],skin:'#efb68c',hair:'#1f1b20',hs:'short',top:'scrub',c:'#2a78e6',trim:'#22397d',legs:'#2a78e6',shoe:'#f1f4f7',pose:'clip',clip:'#2f62ad'},
   office:{room:'cn',at:[2.95,.95,0],sit:1,f:1,skin:'#f8cfb0',hair:'#8a5238',hs:'bob',top:'tunic',c:'#ea6f86',trim:'#ffc2d2',legs:'#f4f2f6',shoe:'#f6a9bd',ear:'#f2bd34',pose:'type'},
   sup:   {room:'cn',at:[5.65,.95,0],sit:1,f:1,skin:'#f3c5a0',hair:'#3a2a2e',hs:'braid',top:'tunic',c:'#8fdcb6',trim:'#1f8f74',legs:'#1f8f74',shoe:'#f4f4f6',ear:'#f2bd34',headset:1,pose:'type'},
   today: {room:'cn',at:[4.1,4.2,0],sit:1,f:1,fat:.55,skin:'#f6cbaa',hair:'#2a2535',hs:'pony',top:'blazer',c:'#f3b42c',trim:'#d9931a',legs:'#2c3260',skirt:1,shoe:'#2c3260',bow:'#f07a2a',glass:['#22243a','round'],ear:'#f2bd34',pose:'type'}
@@ -32,7 +33,7 @@ const todLand='<span class="sk d"></span><span class="sk h"></span><span class="
 const todIc=c=>`<span class="ic ${c}">${ic('<path class="cl" d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path class="st" d="M11 4l1.9 5.1L18 11l-5.1 1.9L11 18l-1.9-5.1L4 11l5.1-1.9ZM19 2.5v4M21 4.5h-4"/>')}</span>`;
 const todSw=`<div class="i3tod" role="group" aria-label="Ánh sáng cảnh 3D"><button type="button" class="sky" id="i3sun" title="Đổi ánh sáng">${todLand}${todIc('l')}${todIc('r')}<span class="sun"><span class="zm"><span class="ld">${todLand}</span></span><span class="gl"></span></span></button><div class="tx">${TODK.map(k=>`<button type="button" data-i3t="${k}" aria-pressed="false">${TOD[k]}</button>`).join('')}</div></div>`;
 const box=$(`<div id="iso3d" hidden><div class="i3sky"></div><canvas id="iso3dCv" tabindex="0" role="application" aria-label="Văn phòng 3D. Kéo để xoay, chụm hoặc lăn chuột để phóng to, phím mũi tên để xoay, phím cộng trừ để zoom."></canvas><div class="i3tags" id="i3tags"></div>
- <div class="i3rooms" role="group" aria-label="Chọn góc nhìn"><button type="button" data-i3v="all" style="--rc:#e0873a" aria-label="Toàn cảnh"><span class="lg">Toàn cảnh</span>${ic('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>')}</button><button type="button" data-i3v="cm" style="--rc:#2f7de0">Chuyên môn</button><button type="button" data-i3v="cn" style="--rc:#2fa36b">Chức năng</button><button type="button" data-i3v="mo" style="--rc:#1f9a86">Phòng mổ</button><button type="button" data-i3v="tt" style="--rc:#e0673a">Thể thao</button></div>
+ <div class="i3rooms" role="group" aria-label="Chọn góc nhìn"><button type="button" data-i3v="all" style="--rc:#e0873a" aria-label="Toàn cảnh"><span class="lg">Toàn cảnh</span>${ic('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>')}</button><button type="button" data-i3v="cm" style="--rc:#2f7de0" aria-label="Phòng khám"><span class="lx">Phòng </span><span class="lm">khám</span></button><button type="button" data-i3v="lab" style="--rc:#7d5fd0" aria-label="Phòng Lab"><span class="lx">Phòng </span>Lab</button><button type="button" data-i3v="cn" style="--rc:#2fa36b">Hành chánh</button><button type="button" data-i3v="mo" style="--rc:#1f9a86" aria-label="Phòng mổ"><span class="lx">Phòng </span><span class="lm">mổ</span></button><button type="button" data-i3v="tt" style="--rc:#e0673a">Thể thao</button></div>
  <div class="i3ctl" role="group" aria-label="Điều khiển máy quay"><button type="button" id="i3in" aria-label="Phóng to" title="Phóng to">${ic('<path d="M12 5v14M5 12h14"/>')}</button><button type="button" id="i3out" aria-label="Thu nhỏ" title="Thu nhỏ">${ic('<path d="M5 12h14"/>')}</button><button type="button" id="i3spin" aria-label="Tự xoay 360 độ" title="Tự xoay 360°" aria-pressed="false">${ic('<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v4.5h-4.5"/>')}</button><button type="button" id="i3home" aria-label="Về góc nhìn ban đầu" title="Về góc ban đầu">${ic('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>')}</button>${todSw}</div></div>`);
 /* vòng 12 nan mờ dần, quay từng nấc trong lúc chờ cảnh 3D (phỏng theo Tick Wheel của Fragma UI) */
 const wheel=Array.from({length:12},(_,k)=>`<i style="opacity:${((k+1)/12).toFixed(3)};transform:rotate(${30*k}deg) translateY(-3em)"></i>`).join('');
@@ -60,7 +61,7 @@ async function gpu(){for(let i=0;i<4;i++){if(i)await wait(700*i);const g=cv.getC
 let opening=false;
 async function open3d(){
   if(W3||opening)return;opening=true;netErr=false;say('Đang mở cảnh 3D…');let g=null;
-  try{loading=loading||(async()=>{if(!window.THREE)await script('three-0.160.0.min.js');if(!window.__i3Shade)await script('office3d-hq.js');if(!window.__i3Mdl)await script('office3d-models.js').catch(()=>{});await window.__i3Unzip();if(!window.__i3World)await script('office3d-world.js');if(document.fonts&&document.fonts.load)await Promise.race([Promise.all([document.fonts.load('800 40px "Baloo 2"','Phòng chuyên môn'),document.fonts.load('700 40px "Baloo 2"','nhân viên')]).catch(()=>{}),new Promise(r=>setTimeout(r,1800))])})();
+  try{loading=loading||(async()=>{if(!window.THREE)await script('three-0.160.0.min.js');if(!window.__i3Shade)await script('office3d-hq.js');if(!window.__i3Mdl)await script('office3d-models.js').catch(()=>{});await window.__i3Unzip();if(!window.__i3World)await script('office3d-world.js');if(document.fonts&&document.fonts.load)await Promise.race([Promise.all([document.fonts.load('800 40px "Baloo 2"','Phòng khám Hành chánh'),document.fonts.load('700 40px "Baloo 2"','nhân viên')]).catch(()=>{}),new Promise(r=>setTimeout(r,1800))])})();
     await loading;await new Promise(r=>setTimeout(r,30));
     g=await gpu();box.hidden=false;BODY.classList.add('iso-3d');W3=build(window.THREE);W3.resume();say('')}
   catch(e){console.error('3D:',e);loading=null;W3=null;const why=e.why||(g&&g.isContextLost()?'gpu':'');netErr=why==='net';
@@ -96,7 +97,7 @@ function person(k,extra){
     if(p.skirt)b.add(lathe([[0,.3],[.27*bw,.3],[.3*bw,.5],[.3*bw,.62],[0,.63]],16),p.legs,0,sy,p.sit?.04:0,{s:[1,1,.8]});
     const z=(y,x)=>{const r=y>.95?.275*bw-(y-.95)*.36:.285*bw+fat*.04;return Math.sqrt(Math.max(.0,r*r-x*x))*.78};
     const patch=(w,h,co,x,y,dz,rz)=>b.add(rbox(w,h,.03,.012),co,x,y+sy,z(y,x)+(dz||0),{r:[-.16,x*1.4,rz||0],k:.95});
-    if(coat){patch(.2,.3,p.under,0,.98,-.002);if(p.vneck){b.add(cyl(0,.1,.16,3),sk[0],0,1.06+sy,z(1.02,0)-.005,{r:[2.95,0,0],s:[1,1,.3]})}if(p.tie){patch(.075,.3,p.tie,0,.95,.02);patch(.09,.07,dark(p.tie,.15),0,1.08,.012)}
+    if(coat){patch(.2,.3,p.under,0,.98,-.002);if(p.vneck){b.add(cyl(0,.1,.16,3),sk[0],0,1.06+sy,z(1.02,0)-.005,{r:[2.95,0,0],s:[1,1,.3]})}if(p.shirt){for(const s of [-1,1])b.add(rbox(.1,.06,.03,.012),light(p.under,.12),s*.05,1.105+sy,z(1.05,.05)+.02,{r:[-.2,s*.5,s*-.75]});for(const y of [1.0,.91,.82])ball(b,.013,light(p.under,.45),0,y+sy,z(y,0)+.012)}if(p.tie){patch(.075,.3,p.tie,0,.95,.02);patch(.09,.07,dark(p.tie,.15),0,1.08,.012)}
       for(const s of [-1,1]){b.add(rbox(.085,.32,.035,.015),'#ffffff',s*.115,.98+sy,z(.98,.1)+.006,{r:[-.16,s*.35,s*.3]});patch(.13,.12,'#e6e4f1',s*.16*bw,.56+(p.sit?.06:0),.02)}
       raw(b,.012,.4,.012,'#c3c0d8',0,hem+.02+sy,z(.6,0)+.012);for(const y of [.62,.74])ball(b,.018,'#b9b5cf',.035,y+sy,z(y,.03)+.012)}
     if(p.top==='scrub'){b.add(cyl(0,.13,.2,3),sk[0],0,1.05+sy,z(1.0,0)-.02,{r:[2.95,0,0],s:[1,1,.3]});for(const s of [-1,1])limb(b,[s*.125,1.14+sy,.13],[0,.95+sy,z(.95,0)+.01],.022,p.trim);patch(.13,.12,p.trim,.14,.62,.008);patch(.13,.12,p.trim,-.14,.62,.008)}
@@ -133,6 +134,8 @@ function person(k,extra){
     if(p.hs==='cap'){b.add(new T.SphereGeometry(1,20,10,0,6.2832,0,1.45),[light(p.c,.15),p.c],0,cy+.12,-.03,{s:[HR*1.1,HR*.98,HR*1.1]});b.add(tor(HR*1.055,.045,0,8,26),p.trim,0,cy+.15,-.03,{r:[1.571-.12,0,0]});lock(0,-.02,-.2,[.42,.3,.3])}
     else if(p.hs==='curly'||p.hs==='short'){const cur=p.hs==='curly';shell(HR*(cur?1.05:1.04),.1,-.1);const n=cur?30:34;for(let i=0;i<n;i++){const t=i/n,th=.15+Math.sqrt(t)*1.25,ph=i*2.4;const x=Math.sin(th)*Math.cos(ph),y=Math.cos(th),z=Math.sin(th)*Math.sin(ph);if(z>.35&&y<.42)continue;const r=cur?.135:.125,q=cur?1:.9;b.add(K.sph(8,6),hc,x*HR*q,cy+.1+y*HR*q,-.07+z*HR*q,{s:[r*1.15,r,r*1.15]})}if(cur){lock(-.1,.4,.26,[.2,.13,.14],[.4,0,.3]);lock(.14,.42,.24,[.2,.14,.14],[.4,0,-.4]);lock(.0,.5,.1,[.22,.13,.2])}else for(const s of [-1,1])lock(s*.4,.08,.05,[.06,.13,.1])}
     else if(p.hs==='swoop'){shell(HR*1.06,.1,-.1);lock(-.1,.38,.22,[.3,.15,.2],[.35,.2,.28]);lock(.2,.36,.2,[.22,.14,.18],[.3,-.2,-.4]);lock(.02,.49,.06,[.34,.13,.3],[0,0,.12]);for(const s of [-1,1])lock(s*.42,.1,.06,[.07,.17,.12])}
+    else if(p.hs==='wave'){shell(HR*1.035,.17,-.155);lock(-.04,.49,.17,[.27,.11,.17],[.1,0,.14]);lock(.17,.455,.17,[.19,.12,.16],[.2,-.2,-.35]);lock(-.21,.43,.13,[.16,.11,.17],[.3,.3,.55]);lock(0,.55,-.02,[.3,.1,.27]);for(const s of [-1,1]){lock(s*.43,.13,-.03,[.05,.17,.12]);lock(s*.35,.34,.04,[.1,.12,.14],[0,0,s*-.5])}
+      for(const [x,y,z,r] of [[-.13,.40,.30,.5],[-.165,.355,.335,.8],[-.20,.33,.345,1.2]])lock(x,y,z,[.027,.042,.026],[0,0,r])}
     else{shell(HR*1.09,.07,-.09);
       if(p.hs==='bun'){for(const s of [-1,1])lock(s*.2,.33,.24,[.27,.12,.16],[.45,s*.35,s*-.5]);lock(0,.62,-.14,[.23,.2,.23]);b.add(tor(.17,.04,0,6,18),dark(p.hair,.2),0,cy+.47,-.12,{r:[1.4,0,0]});lock(.1,.68,-.1,[.12,.09,.14])}
       if(p.hs==='bob'){lock(-.12,.36,.2,[.36,.16,.22],[.4,.2,.3]);lock(.27,.28,.2,[.2,.2,.18],[.3,-.3,-.7]);for(const s of [-1,1]){lock(s*.42,-.04,-.0,[.15,.34,.25],[0,0,s*.1]);lock(s*.4,-.26,.06,[.13,.15,.17],[0,0,s*-.5])}lock(0,-.2,-.28,[.4,.28,.22])}
@@ -145,7 +148,7 @@ function person(k,extra){
   eyes.position.y=cy;eyes.castShadow=false;head.add(H,eyes);g.add(body,aL,aR,head);
   if(extra){head.scale.setScalar(.72);g.scale.setScalar(1.15);return {p,g,body,aL,aR,head,eyes}}
   const ring=new T.Mesh(new T.RingGeometry(.46,.62,32),new T.MeshBasicMaterial({color:info(k).c,transparent:true,opacity:.75,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.035;if(p.sit)ring.visible=false;g.add(ring);
-  {const RM3={cm:K.CM,cn:K.CN,co:K.CO}[p.room];g.position.set(RM3.X+p.at[0],K.FY,RM3.Z+p.at[1])};g.rotation.y=p.at[2];const sc=p.sit?1.1:1.2;head.scale.setScalar(.72);g.position.y-=p.sit?.07:0;g.scale.setScalar(sc);scene.add(g);
+  {const RM3={cm:K.CM,cn:K.CN,co:K.CO,lab:K.LAB}[p.room];g.position.set(RM3.X+p.at[0],K.FY,RM3.Z+p.at[1])};g.rotation.y=p.at[2];const sc=p.sit?1.1:1.2;head.scale.setScalar(.72);g.position.y-=p.sit?.07:0;g.scale.setScalar(sc);scene.add(g);
   const px=new T.Mesh(new T.BoxGeometry(1.7,2.3,p.sit?2.1:1.4));px.position.set(0,1.1,p.sit?.5:.1);px.visible=false;px.userData.k=k;g.add(px);
   return {k,p,g,body,aL,aR,head,eyes,ring,px,hv:0,hvT:0,ph:KEYS.indexOf(k)*1.7,blink:2+KEYS.indexOf(k)*.6,top:V(0,2.02+sy+(p.hs==='bun'||p.hs==='pony'?.13:0),0),sc};
 }
@@ -198,7 +201,7 @@ const autoTod=()=>{const h=new Date().getHours();return h<5||h>=19?'night':h<7||
 const SB={s:30,x:0,z:0};
 function shBox(s,x,z){Object.assign(SB,{s,x,z});const c=sun.shadow.camera,k=s/30,p=PAL[tod].sun[2];Object.assign(c,{left:-s,right:s,top:26*k,bottom:-24*k});c.updateProjectionMatrix();sun.target.position.set(x,0,z);sun.position.set(p[0]*1.5+x,p[1]*1.5,p[2]*1.5+z);R.shadowMap.needsUpdate=true}
 function shFit(){const h=cur.d*Math.tan(FOV*Math.PI/360),n=Math.max(h*W/H,h*1.75)*1.15,s=n>19?30:n>12?22:n>7.5?14.5:9;if(s===30){if(SB.s!==30)shBox(30,0,0);return}if(s!==SB.s||Math.hypot(cur.x-SB.x,cur.z-SB.z)>s*.14)shBox(s,cur.x,cur.z)}
-function light3(n){tod=n;const p=PAL[n];box.dataset.tod=n;todMark();BODY.classList.toggle('i3night',n==='night');sun.color.set(p.sun[0]);sun.intensity=p.sun[1];sun.position.set(p.sun[2][0],p.sun[2][1],p.sun[2][2]).multiplyScalar(1.5);if(SB.s!==30)shBox(SB.s,SB.x,SB.z);hemi.color.set(p.hemi[0]);hemi.groundColor.set(p.hemi[1]);hemi.intensity=p.hemi[2];K.lampL.forEach((l,i)=>l.intensity=p.pl*(i===2?.4:1));
+function light3(n){tod=n;const p=PAL[n];box.dataset.tod=n;todMark();BODY.classList.toggle('i3night',n==='night');sun.color.set(p.sun[0]);sun.intensity=p.sun[1];sun.position.set(p.sun[2][0],p.sun[2][1],p.sun[2][2]).multiplyScalar(1.5);if(SB.s!==30)shBox(SB.s,SB.x,SB.z);hemi.color.set(p.hemi[0]);hemi.groundColor.set(p.hemi[1]);hemi.intensity=p.hemi[2];K.lampL.forEach((l,i)=>l.intensity=p.pl*(i>2?.24:i>1?.4:1));
   if(flat){PP.flatTod(n,sun,hemi);K.OR.cone(.05)}else PP.tod(n,sun,hemi);MAT.lamp.color.set(p.lamp).multiplyScalar(n==='day'?1:4.5);K.night(n==='night'?1:n==='dusk'?.55:0);if(!flat)orLight();if(K.SPORT&&K.SPORT.lights)K.SPORT.lights((n==='night'?1:n==='dusk'?.6:0)*(flat?.3:1));R.shadowMap.needsUpdate=true;wake()}
 /* đèn sân theo giờ thật: mỗi phút xem lại giờ, trừ khi anh đã tự bấm đổi ánh sáng */
 let todHand=false;setInterval(()=>{if(todHand)return;const a=autoTod();if(a!==tod)light3(a)},60000);
@@ -210,7 +213,7 @@ setInterval(sbSync,5000);
 
 /* ---------- máy quay: quỹ đạo quanh một điểm ---------- */
 const ISO=Math.PI/4,PIT=.955;            // góc nhìn mặc định: 45 độ, cao 35 độ
-const HOME={mo:{t:[K.CO.X+K.CO.LX/2,1.7,K.CO.Z+K.CO.LZ/2],az:ISO,po:PIT,r:[3.5,2.3]},tt:{t:[K.FLD.X,1.0,K.FLD.Z],az:ISO,po:PIT,r:[K.FLD.HX-.6,K.FLD.HZ-.4]},all:{t:[-.2,1.5,-5.2],az:ISO,po:.93,r:[21.5,10.4]},cm:{t:[K.CM.X+K.CM.LX/2,2.05,K.CM.Z+K.CM.LZ/2],az:ISO,po:PIT,r:[3.75,4.85]},cn:{t:[K.CN.X+K.CN.LX/2,2.05,K.CN.Z+K.CN.LZ/2],az:ISO,po:PIT,r:[4.2,5.4]}};
+const HOME={mo:{t:[K.CO.X+K.CO.LX/2,1.7,K.CO.Z+K.CO.LZ/2],az:ISO,po:PIT,r:[3.5,2.3]},tt:{t:[K.FLD.X,1.0,K.FLD.Z],az:ISO,po:PIT,r:[K.FLD.HX-.6,K.FLD.HZ-.4]},all:{t:[-.6,1.5,-5.0],az:ISO,po:.93,r:[21.5,10.4]},cm:{t:[K.CM.X+K.CM.LX/2,2.05,K.CM.Z+K.CM.LZ/2],az:ISO,po:PIT,r:[3.75,4.85]},lab:{t:[K.LAB.X+K.LAB.LX/2,1.8,K.LAB.Z+K.LAB.LZ/2],az:ISO,po:PIT,r:[5.5,4.5]},cn:{t:[K.CN.X+K.CN.LX/2,2.05,K.CN.Z+K.CN.LZ/2],az:ISO,po:PIT,r:[4.2,5.4]}};
 const FOV=20,cur={x:0,y:0,z:0,az:.6,po:.95,d:60},to={x:0,y:0,z:0,az:.6,po:.95,d:60};let view='all',fly=null,vAz=0,W=1,H=1,freeT=0,freeB=0,maxD=90,spin=false,desk=null;
 const wrap=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a},clamp=(x,a,b)=>x<a?a:x>b?b:x;
 function fit(v){const h=HOME[v],tan=Math.tan(FOV*Math.PI/360),asp=W/H,fh=Math.max(.35,(H-freeT-freeB)/H);let az=h.az,[hw,hd]=h.r;
@@ -226,7 +229,7 @@ const ray=new T.Raycaster(),pl=new T.Plane(V(0,1,0),-.3),ndc=new T.Vector2();
 const setRay=(x,y)=>{const r=cv.getBoundingClientRect();ndc.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam)};
 function ground(x,y){setRay(x,y);const o=V(0,0,0);return ray.ray.intersectPlane(pl,o)&&Math.abs(o.x)<30&&Math.abs(o.z)<24?o:null}
 const PICK=[...TG.map(m=>m.px),...(FL.more||[])];
-function pick(x,y){setRay(x,y);const h=ray.intersectObjects(PICK,false);return h.length?h[0].object.userData.k:null}
+const pC=V(0,0,0),pD=V(0,0,0);function pick(x,y){setRay(x,y);const h=ray.intersectObjects(PICK,false);if(!h.length)return null;const man=i=>MAN[i.object.userData.k];let b=h[0];if(man(b)){let m=9;for(const i of h){if(!man(i)||i.distance-h[0].distance>2.5)continue;i.object.getWorldPosition(pC);pD.copy(pC);pC.y-=.9;pD.y+=.75;const d=ray.ray.distanceSqToSegment(pC,pD);if(d<m){m=d;b=i}}}return b.object.userData.k}
 function pan(dx,dy){const k=2*to.d*Math.tan(FOV*Math.PI/360)/H,s=Math.sin(to.az),c=Math.cos(to.az),f=1/Math.max(.35,Math.cos(to.po));to.x+=(-dx*c-dy*s*f)*k;to.z+=(dx*s-dy*c*f)*k;bound()}
 function rot(dx,dy){if(flat)return pan(dx,dy);const k=3.4/Math.min(W,H,900);to.az-=dx*k;to.po=clamp(to.po-dy*k*.8,.16,1.36)}
 

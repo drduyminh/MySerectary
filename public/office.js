@@ -2,25 +2,27 @@
    Cảnh 3D nằm trong office3d.js. Chạy sau app.js, dùng lại hàm go() của app. */
 (function(){
 'use strict';
-const VIEWS=['today','cal','assist','nckh','sup','sop','tools','office','docs'];
+const VIEWS=['today','cal','assist','minh','nckh','sup','sop','tools','office','docs'];
 /* trang không gắn với nhân viên (không có trong Danh sách nhân viên): sân bóng mở tab Thể thao */
 const PAGES={sport:{n:'Thể thao',r:'Sân bóng đá · Lịch thi đấu',c:'#e0673a',room:'tt'}};
 const isView=v=>VIEWS.includes(v)||!!PAGES[v];
 
-/* ba phòng */
+/* bốn phòng */
 const ROOMS={
-  cm:{n:'Phòng chuyên môn',d:'Lịch trực · nghiên cứu · công cụ lâm sàng · trợ lý AI',c:'#2f7de0'},
+  cm:{n:'Phòng khám',d:'Lịch trực · công cụ lâm sàng · trợ lý AI',c:'#2f7de0'},
+  lab:{n:'Phòng Lab',d:'Cố vấn chuyên môn · nghiên cứu khoa học · tài liệu',c:'#7d5fd0'},
   co:{n:'Phòng mổ',d:'Lịch mổ · quy trình kỹ thuật',c:'#1f9a86'},
-  cn:{n:'Phòng chức năng',d:'Điều phối · hành chính · vật tư · tài liệu',c:'#2fb36b'}
+  cn:{n:'Hành chánh',d:'Điều phối · văn thư · vật tư',c:'#2fb36b'}
 };
 /* nhân viên mỗi bàn: hx = tâm khuôn mặt theo chiều ngang của ảnh chân dung */
 const STAFF={
-  nckh:{room:'cm',n:'BS Đỉnh',r:'Nghiên cứu khoa học',c:'#4a6fd1',hx:0.52},
+  minh:{room:'lab',n:'BS Minh',r:'Cố vấn chuyên môn',c:'#2f7f95',hx:0.54},
+  nckh:{room:'lab',n:'BS Đỉnh',r:'Nghiên cứu khoa học',c:'#4a6fd1',hx:0.52},
   sop:{room:'co',n:'BS Sang',r:'Quy trình kỹ thuật',c:'#2f9aa0',hx:0.444},
   tools:{room:'cm',n:'BS Cường',r:'Công cụ tính lâm sàng',c:'#7a5cc4',hx:0.512},
   cal:{room:'cm',n:'Chị Phượng',r:'Lịch · lịch trực · lịch mổ',c:'#e0705a',hx:0.422},
-  assist:{room:'cm',n:'Cp Phàm',r:'Trợ lý AI · lên kế hoạch',c:'#c96442',hx:0.412},
-  docs:{room:'cn',n:'ĐD Thông',r:'Thư viện tài liệu',c:'#b8862b',hx:0.42},
+  assist:{room:'cm',n:'BS Phàm',r:'Trợ lý AI · lên kế hoạch',c:'#c96442',hx:0.412},
+  docs:{room:'lab',n:'ĐD Thông',r:'Thư viện tài liệu',c:'#b8862b',hx:0.42},
   office:{room:'cn',n:'Chị Mỹ',r:'Văn thư · hành chính',c:'#b5527e',hx:0.485},
   sup:{room:'cn',n:'Chị Hạnh An',r:'Vật tư thiết bị',c:'#5f8f3a',hx:0.496},
   today:{room:'cn',n:'Thư ký Vy',r:'Điều phối chung · Home',c:'#2a8286',hx:0.44}
@@ -60,14 +62,14 @@ const ymdL=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Str
 (async()=>{const db=window.claude&&window.claude.use?await window.claude.use('db').catch(()=>null):null;if(!db)return;
   for(const c of ['tasks','events','research','supplies','sops','notes','docs'])db.collection(c).onSnapshot(x=>{D[c]=x.docs.map(d=>d.data());lastSig='';refresh()},()=>{})})();
 function stats(){
-  if(!D.tasks)return {assist:'Sẵn sàng',tools:'Tính lâm sàng'};
+  if(!D.tasks)return {assist:'Sẵn sàng',minh:'Hỏi ý kiến',tools:'Tính lâm sàng'};
   const T=ymdL(new Date()),open=D.tasks.filter(t=>t.status!=='done'),late=open.filter(t=>t.due&&t.due<T).length;
   const ev=(D.events||[]).filter(e=>e.date===T).length;
   const n=(a,w)=>a&&a.length?a.length+' '+w:'';
   return {
     today:open.length?open.length+' việc'+(late?' · '+late+' trễ':''):'Đã xong hết',
     cal:ev?ev+' lịch hôm nay':'Hôm nay trống',
-    assist:'Sẵn sàng',tools:'Tính lâm sàng',
+    assist:'Sẵn sàng',minh:'Hỏi ý kiến',tools:'Tính lâm sàng',
     nckh:n(D.research,'đề tài'),sup:n(D.supplies,'vật tư'),sop:n(D.sops,'quy trình'),
     office:n(D.notes,'ghi chú'),docs:n(D.docs,'tài liệu'),
   };

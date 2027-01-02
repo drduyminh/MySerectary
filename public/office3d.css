@@ -122,3 +122,5 @@ body.iso-3d #iso3d[data-tod=dusk]~.isoTop h1 small,body.iso-3d #iso3d[data-tod=d
 
 /* cảnh 2D: góc nhìn cố định nên không có nút tự xoay */
 #iso3d[data-dim='2d'] #i3spin{display:none}
+@media (max-width:600px){.i3rooms button .lx{display:none}.i3rooms button .lm{text-transform:capitalize}}
+@media (min-width:371px) and (max-width:430px){.i3rooms button{padding:0 6px;font-size:13px}.i3rooms button[data-i3v=all]{padding:0 7px}}
